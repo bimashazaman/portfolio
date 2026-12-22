@@ -1,0 +1,508 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Bimasha Zaman · AI Product Engineer</title>
+  <meta name="description" content="Bimasha Zaman, AI product engineer and full stack developer in Dhaka. Built a desktop AI IDE, a nightly model benchmark and AI agents in production. Rated 5.0 on Upwork, software shipped in twelve countries. I take AI features from demo to production.">
+  <meta name="theme-color" content="#0b0a08">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Bimasha Zaman · AI Product Engineer">
+  <meta property="og:description" content="I take AI features from demo to production. Agents, RAG and LLM integrations, backed by ten years of full stack product work for clients in twelve countries.">
+  <meta property="og:image" content="img/portrait.jpg">
+  <meta name="twitter:card" content="summary">
+  <link rel="icon" href="img/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,400;0,9..144,500;1,9..144,300;1,9..144,400&family=IBM+Plex+Mono:wght@400;500&family=Schibsted+Grotesk:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/",
+        "topojson-client": "https://cdn.jsdelivr.net/npm/topojson-client@3.1.0/+esm"
+      }
+    }
+  </script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <div class="progress" aria-hidden="true"><span></span></div>
+  <div class="grain" aria-hidden="true"></div>
+  <canvas id="world" aria-hidden="true"></canvas>
+  <div class="g-labels" id="gLabels" aria-hidden="true"></div>
+  <div class="hud" id="hud" aria-hidden="true">
+    <span class="hud-tag" style="--a:-38deg"><b>01</b>Prototype</span>
+    <span class="hud-tag" style="--a:28deg"><b>02</b>Evals</span>
+    <span class="hud-tag" style="--a:148deg"><b>03</b>Guardrails</span>
+    <span class="hud-tag hot" style="--a:212deg"><b>04</b>Production</span>
+  </div>
+
+  <header class="nav" id="nav">
+    <a class="brand" href="#top" aria-label="Bimasha Zaman, back to top">
+      <span class="brand-mark">BZ</span>
+      <span class="brand-name">Bimasha Zaman</span>
+    </a>
+    <nav class="nav-links" aria-label="Sections">
+      <a href="#about">About</a>
+      <a href="#work">Work</a>
+      <a href="#reviews">Reviews</a>
+      <a href="#experience">Experience</a>
+      <a href="#certificates">Certificates</a>
+      <a href="#contact">Contact</a>
+    </nav>
+    <a class="btn btn-small magnetic" href="https://www.upwork.com/services/consultation/development-it-bimasha-1564428339068612608" target="_blank" rel="noopener">
+      <span>Book a consultation</span><i class="arrow" aria-hidden="true"></i>
+    </a>
+  </header>
+
+  <main id="main">
+
+    <!-- HERO -->
+    <section class="hero" id="top">
+      <div class="wrap hero-inner">
+        <p class="eyebrow hero-eyebrow reveal">
+          <span class="live"><span class="live-dot"></span>Open to select projects</span>
+          <span class="sep">/</span> AI product engineer, full stack
+        </p>
+        <h1 class="hero-title">
+          <span class="line"><span>I take AI features</span></span>
+          <span class="line"><span>from demo</span></span>
+          <span class="line"><span>to <em>production.</em></span></span>
+        </h1>
+        <p class="lede reveal">Most AI features look amazing in a demo, then fall apart the moment real customers use them. I've spent ten years building software that holds up, and I help teams turn AI ideas into products people trust and pay for.</p>
+        <div class="hero-cta reveal">
+          <a class="btn magnetic" href="https://www.upwork.com/services/consultation/development-it-bimasha-1564428339068612608" target="_blank" rel="noopener"><span>Book a consultation</span><i class="arrow" aria-hidden="true"></i></a>
+          <a class="btn btn-ghost magnetic" href="#work"><span>See the work</span></a>
+        </div>
+        <a class="trust reveal" href="#reviews">
+          <span class="stars" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
+          <span><b>5.0 on Upwork</b> from 8 client reviews</span>
+          <span class="sep">/</span>
+          <span>Work shipped in 12 countries</span>
+        </a>
+      </div>
+      <div class="wrap hero-foot">
+        <p class="mono">Dhaka, Bangladesh <span class="sep">·</span> US, EU and Asia time zones</p>
+        <p class="mono scroll-hint"><span class="scroll-line" aria-hidden="true"></span>Scroll to see where it ships</p>
+      </div>
+    </section>
+
+    <!-- PROOF -->
+    <section class="proof" aria-label="At a glance">
+      <div class="wrap proof-grid">
+        <div class="stat reveal"><p class="stat-num"><span data-count="10">10</span><sup>+</sup></p><p class="stat-label">Years shipping software people rely on</p></div>
+        <div class="stat reveal"><p class="stat-num"><span data-count="12">12</span></p><p class="stat-label">Countries I've shipped software for</p></div>
+        <div class="stat reveal"><p class="stat-num accent"><span>5.0</span></p><p class="stat-label">Average rating across my Upwork reviews</p></div>
+        <div class="stat reveal"><p class="stat-num"><span data-count="48">48</span></p><p class="stat-label">Certificates, each one verifiable</p></div>
+      </div>
+    </section>
+
+    <!-- STATEMENT -->
+    <section class="statement" id="statement" aria-label="What I do">
+      <div class="wrap">
+        <p class="statement-text" data-words>Anyone can build a flashy AI demo in a weekend. Making it reliable enough to put your name and your price on it is the hard part. <em>That's the part I do.</em></p>
+      </div>
+    </section>
+
+    <!-- REACH / GLOBE -->
+    <section class="reach" id="reach">
+      <div class="wrap reach-grid">
+        <div class="reach-copy">
+          <p class="eyebrow reveal"><span class="idx">01</span> Where I've shipped</p>
+          <h2 class="h2 reveal">Twelve countries. <em>One standard.</em></h2>
+          <p class="body reveal">From Denmark to Australia, teams have trusted me with the parts that can't break: payments, logins, scheduling and the data behind them. Pick a country to see who I built for.</p>
+          <ol class="countries" id="countries"></ol>
+        </div>
+        <div class="reach-stage" aria-hidden="true"></div>
+      </div>
+    </section>
+
+    <!-- ABOUT -->
+    <section class="about section" id="about">
+      <div class="wrap about-grid">
+        <figure class="portrait reveal tilt">
+          <img src="img/portrait.jpg" alt="Portrait of Bimasha Zaman" width="900" height="900" loading="lazy">
+          <figcaption class="mono">Bimasha Zaman <span class="sep">·</span> Dhaka</figcaption>
+        </figure>
+        <div class="about-copy">
+          <p class="eyebrow reveal"><span class="idx">02</span> About</p>
+          <h2 class="h2 reveal">Hi, I'm Bimasha. I make AI <em>actually work</em> once real customers use it.</h2>
+          <p class="body reveal">For ten years I've built the unglamorous software businesses run on: billing and payments, sign ups and logins, scheduling, dashboards, and the APIs tying it all together. The things that simply can't break. That's exactly the discipline AI needs now, because anyone can ship a clever prototype, and very few teams can keep one running.</p>
+          <p class="body reveal">I work across the whole product, explain everything without the jargon, and speak English, Bengali, Hindi and Urdu. I never put a claim on this page I can't prove.</p>
+          <div class="now reveal">
+            <p class="mono now-label">Right now</p>
+            <div class="now-row"><span class="now-co">Bizam</span><span class="now-role">Product Captain, full stack engineer</span><span class="now-when mono">since 2026</span></div>
+            <div class="now-row"><span class="now-co">Life Coach Hub</span><span class="now-role">Senior Lead Software Engineer</span><span class="now-when mono">since 2023</span></div>
+            <div class="now-row"><span class="now-co">Fineas</span><span class="now-role">Platform build for a client in Denmark</span><span class="now-when mono">since 2025</span></div>
+            <div class="now-row"><span class="now-co">Keeprate</span><span class="now-role">Founder, AI for Shopify merchants</span><span class="now-when mono">prelaunch</span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SERVICES -->
+    <section class="services section" id="services">
+      <div class="wrap">
+        <div class="section-head">
+          <p class="eyebrow reveal"><span class="idx">03</span> Where I can help</p>
+          <h2 class="h2 reveal">Four problems I'm <em>good</em> at solving.</h2>
+        </div>
+        <div class="cards">
+          <article class="card tilt reveal">
+            <p class="card-idx mono">01</p>
+            <h3>Your AI feature, finished</h3>
+            <p>You have a prototype that wowed everyone, but it isn't safe to launch. I measure how often it's right, add alerts for when it isn't, and harden it until you can put it in front of paying customers.</p>
+            <p class="tags mono">Structured outputs · Evals · Tracing · Guardrails · Cost control</p>
+          </article>
+          <article class="card tilt reveal">
+            <p class="card-idx mono">02</p>
+            <h3>Agents that give your team hours back</h3>
+            <p>Automation that does real work in the background, inside the tools you already use. Hard limits, a sandbox and a human approval step wherever a mistake would cost money.</p>
+            <p class="tags mono">Multistep agents · MCP servers · Tool calling · Approvals</p>
+          </article>
+          <article class="card tilt reveal">
+            <p class="card-idx mono">03</p>
+            <h3>AI that knows your business</h3>
+            <p>Answers grounded in your own documents and data, with sources cited so people can check them. Retrieval quality gets measured, not guessed, and defended against prompt injection.</p>
+            <p class="tags mono">RAG · Embeddings · Hybrid search · Citations</p>
+          </article>
+          <article class="card tilt reveal">
+            <p class="card-idx mono">04</p>
+            <h3>A product that doesn't break</h3>
+            <p>Under every AI feature is an ordinary product that simply has to work. Payments, scheduling, logins and dashboards are what I've built for ten years, for real paying traffic.</p>
+            <p class="tags mono">Laravel · React · Next.js · Node · Stripe · Real time</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- WORK -->
+    <section class="work section" id="work">
+      <div class="wrap">
+        <div class="section-head">
+          <p class="eyebrow reveal"><span class="idx">04</span> Selected work</p>
+          <h2 class="h2 reveal">Live products, <em>real</em> stakes, measured results.</h2>
+        </div>
+
+        <article class="case reveal" id="case-bizam">
+          <div class="case-num" aria-hidden="true">01</div>
+          <div class="case-main">
+            <p class="case-meta mono">Bizam <span class="sep">·</span> Product Captain, full stack engineer <span class="sep">·</span> 2026 to now <span class="pill-live"><span class="live-dot"></span>Live</span></p>
+            <h3 class="case-title">A whole professional platform, and the AI products on top of it.</h3>
+            <p class="case-take">One engineer, 1,180 merged pull requests in a single year, and you can use it today.</p>
+            <p class="body">Bizam puts jobs, freelance gigs with escrow and hourly contracts, a property portal, courses, messaging, video calls and a professional network in one account, with mobile apps on top. I build all of it: the React and TypeScript frontend, a Node and TypeScript API split into 49 modules with queues and real time messaging, Stripe with wallets and escrow, WebRTC calls, and two Electron desktop apps. Every change goes to a develop branch first and then to production, behind more than a thousand test files.</p>
+            <div class="ai-products">
+              <div class="aip"><p class="mono">AI app builder</p><h4>Bizam Build</h4><p>Describe an app and it plans, writes, tests and publishes it. It has already shipped changes to a real client app.</p></div>
+              <div class="aip"><p class="mono">AI teammates</p><h4>Bizam Bots</h4><p>Agents with their own cloud computer, browser and GitHub access, which do the work and open pull requests for review.</p></div>
+              <div class="aip"><p class="mono">Model gateway</p><h4>One door to every model</h4><p>Claude, OpenAI, Gemini, DeepSeek and an in house model behind one gateway, with pricing, spend caps, prompt caching and fallback.</p></div>
+            </div>
+            <a class="link-arrow" href="https://bizam.net" target="_blank" rel="noopener">Visit bizam.net<i class="arrow" aria-hidden="true"></i></a>
+          </div>
+          <div class="case-side">
+            <div class="fact"><span class="fact-num">1,180</span><span class="fact-label">merged pull requests, out of 1,187 on the repo</span></div>
+            <div class="fact"><span class="fact-num">2,506</span><span class="fact-label">commits since March 2026</span></div>
+            <div class="fact"><span class="fact-num">1,087</span><span class="fact-label">automated test files</span></div>
+            <div class="fact"><span class="fact-num">49</span><span class="fact-label">API modules in one modular monolith</span></div>
+            <p class="tags mono">React · TypeScript · Node · MongoDB · Redis · BullMQ · Socket.io · Stripe · Electron · Capacitor · DigitalOcean</p>
+          </div>
+        </article>
+
+        <article class="case case-ai reveal" id="case-ide">
+          <div class="case-num" aria-hidden="true">02</div>
+          <div class="case-main">
+            <p class="case-meta mono">Bizam AI <span class="sep">·</span> Desktop AI IDE <span class="sep">·</span> September to December 2026</p>
+            <h3 class="case-title">A complete AI code editor, built on the open source core of VS Code.</h3>
+            <p class="case-take">The kind of tool Cursor makes. I built it in under four months.</p>
+            <p class="body">I took Code OSS, the open source heart of VS Code, and turned it into a branded desktop IDE with its own coding agent. A cheap, fast model reads the codebase and picks the files that matter. A stronger model writes the change. The agent runs your tests against a baseline, fixes what it broke, and only then shows you a diff to approve. Around that loop sit inline edits, Ask and Plan modes, Tab next edit suggestions, parallel chats, worktrees and branch review, skills and hooks, web search, and a full MCP client with OAuth. It ships as a Windows installer that updates itself.</p>
+            <p class="body">The part I'm proudest of is measured. I rebuilt how the agent finds the right files with hybrid search that reads keywords, meaning and the import graph. On 160 real merged pull requests, the right file landed in the agent's top twelve 76% of the time, up from 65%, and the result held on a fresh sample.</p>
+          </div>
+          <div class="case-side">
+            <p class="mono side-label">How the agent works</p>
+            <ol class="flow flow-1">
+              <li>A reader model picks up to 12 files</li><li>A coder model writes the edit</li><li>Tests run against a baseline</li><li>It fixes what it broke</li><li>You approve the diff</li>
+            </ol>
+            <div class="lift" aria-label="Right file in the top twelve: 65 percent before, 76 percent after">
+              <p class="mono side-label">Right file in the top 12</p>
+              <div class="lift-row"><span class="mono">Before</span><b style="--v:.65"><i></i></b><span class="lift-n">65%</span></div>
+              <div class="lift-row on"><span class="mono">After</span><b style="--v:.762"><i></i></b><span class="lift-n">76%</span></div>
+            </div>
+            <div class="caps"><span><b>848</b> commits</span><span><b>172</b> merged PRs</span><span><b>1,013</b> tests</span></div>
+            <p class="tags mono">TypeScript · Code OSS · Electron · MCP · BM25 + embeddings · Claude · OpenAI · Gemini · DeepSeek</p>
+          </div>
+        </article>
+
+        <article class="case case-ai reveal" id="case-bench">
+          <div class="case-num" aria-hidden="true">03</div>
+          <div class="case-main">
+            <p class="case-meta mono">Bizam harness <span class="sep">·</span> Model evaluation <span class="sep">·</span> Runs every night</p>
+            <h3 class="case-title">A nightly benchmark that shows which model actually fixes bugs.</h3>
+            <p class="case-take">Model choices made on evidence, at about two dollars a night, instead of on hype.</p>
+            <p class="body">Leaderboards tell you how a model does on someone else's problems. I built a harness that hands coding models real bug fixes, applies their edits, runs the project's own tests and records exactly how every attempt ended, along with its tokens and cost. The task sets are frozen and checksummed, including a SWE-bench Verified exam, and anything used for grading is kept out of training. Every night a short lived cloud machine spins up, runs the benchmark, publishes the results and deletes itself, with three independent hard stops on time and spend.</p>
+            <p class="body">The same loop feeds training. Attempts that pass the tests become lessons, preference pairs are built for fine tuning, and each trained model is scored automatically on a rented H100.</p>
+          </div>
+          <div class="case-side">
+            <div class="nights" aria-label="Bugs fixed out of 60 per night in December: 17, 20, 18, 21, 17 and 21, against an average of 5.7 for the earlier model">
+              <p class="mono side-label">Bugs fixed out of 60, per night</p>
+              <div class="nights-chart">
+                <span class="base" style="--v:5.7"></span>
+                <b style="--v:17"><i class="mono">17</i></b><b style="--v:20"><i class="mono">20</i></b><b style="--v:18"><i class="mono">18</i></b><b style="--v:21"><i class="mono">21</i></b><b style="--v:17"><i class="mono">17</i></b><b style="--v:21"><i class="mono">21</i></b>
+              </div>
+              <p class="mono nights-note"><span class="k k-bar"></span>DeepSeek V4.1 Flash, full nights, 16 to 22 December<br><span class="k k-line"></span>gpt-oss-120b, the model it replaced, averaged 5.7</p>
+            </div>
+            <div class="caps"><span><b>63</b> nightly runs</span><span><b>60</b> frozen tasks</span><span><b>~$2</b> a night</span></div>
+            <p class="tags mono">Python · Node · GitHub Actions · DigitalOcean · SWE-bench Verified · DPO · H100</p>
+          </div>
+        </article>
+
+        <article class="case reveal" id="case-lch">
+          <div class="case-num" aria-hidden="true">04</div>
+          <div class="case-main">
+            <p class="case-meta mono">Life Coach Hub <span class="sep">·</span> Senior Lead Software Engineer <span class="sep">·</span> United States <span class="sep">·</span> 2023 to now <span class="pill-live"><span class="live-dot"></span>Live</span></p>
+            <h3 class="case-title">Three years keeping a live coaching business platform right where it matters most: the money.</h3>
+            <p class="case-take">The most commits of anyone on the team, in a codebase where every bug has a dollar value.</p>
+            <p class="body">Thousands of coaches run their practice on Life Coach Hub. They manage clients, book sessions through a public page, and sell packages, courses, memberships, digital products and gift offers through their own store and client portal. Underneath sits a Laravel and React codebase that had years of history before I arrived and has never stopped taking payments since.</p>
+            <p class="body">Most of what I've built there is the part nobody should ever notice. Payments run across Stripe Connect, PayPal and Braintree, with purchases fulfilled from webhooks and recovered automatically when an event goes missing. Order numbers are race safe under concurrent checkouts, and session credits live in a first in, first out ledger with expiry and a full invoice trail. I've led payment incident response end to end, from root cause to an admin triage console, order audits and a runbook for repairing data safely.</p>
+            <div class="ai-products lch-areas">
+              <div class="aip"><p class="mono">Payments</p><h4>Money that adds up</h4><p>Stripe Connect onboarding and sync, PayPal checkout with retries, webhook fulfillment, recovery jobs, invoices and payment reminders.</p></div>
+              <div class="aip"><p class="mono">Scheduling</p><h4>Booking that just works</h4><p>Calendly style booking controls, public booking pages, recurring sessions, time zone fixes and reminders with calendar invites.</p></div>
+              <div class="aip"><p class="mono">Platform</p><h4>Built to scale safely</h4><p>Multi coach client portals with strict isolation, security hardening, query performance work and the original CI/CD deploy pipeline.</p></div>
+            </div>
+            <a class="link-arrow" href="https://lifecoachhub.com" target="_blank" rel="noopener">Visit lifecoachhub.com<i class="arrow" aria-hidden="true"></i></a>
+          </div>
+          <div class="case-side">
+            <div class="fact"><span class="fact-num">6,250</span><span class="fact-label">commits, the most of anyone on the team</span></div>
+            <div class="fact"><span class="fact-num">1,200+</span><span class="fact-label">changes shipped through reviewed pull requests</span></div>
+            <div class="fact"><span class="fact-num">191</span><span class="fact-label">database migrations, more than anyone else</span></div>
+            <div class="fact"><span class="fact-num">351</span><span class="fact-label">tickets delivered through merged pull requests</span></div>
+            <p class="tags mono">PHP 8.3 · Laravel · React · Inertia · MySQL · Redis · Horizon · Stripe Connect · PayPal · Braintree · GitHub Actions</p>
+          </div>
+        </article>
+
+        <article class="case reveal" id="case-agent">
+          <div class="case-num" aria-hidden="true">05</div>
+          <div class="case-main">
+            <p class="case-meta mono">Built on Bizam <span class="sep">·</span> AI agents <span class="sep">·</span> Runs every weekday</p>
+            <h3 class="case-title">An AI agent that maintains a live codebase every morning.</h3>
+            <p class="case-take">Like having a careful senior engineer review your product every day, without hiring one.</p>
+            <p class="body">Every weekday an agent pipeline I designed works through the Bizam codebase. It runs the tests, boots the app, hunts for real bugs, drafts fixes as pull requests on isolated branches, updates the Jira tickets and emails me a short briefing. It can't run away with itself. Each run is capped, it works in a sandbox, and a person reviews every change before anything merges.</p>
+          </div>
+          <div class="case-side">
+            <p class="mono side-label">One run, start to finish</p>
+            <ol class="flow">
+              <li>Run the tests</li><li>Boot the app</li><li>Find real bugs</li><li>Draft fix PRs</li><li>Update Jira</li><li>Send the briefing</li>
+            </ol>
+            <div class="caps"><span><b>3</b> PRs max</span><span><b>10</b> tickets max</span><span><b>100%</b> human reviewed</span></div>
+          </div>
+        </article>
+
+        <div class="also reveal">
+          <p class="mono side-label">Also live</p>
+          <div class="also-links">
+            <a href="https://evolov.com/" target="_blank" rel="noopener">Evolov<i class="arrow" aria-hidden="true"></i></a>
+            <a href="https://app.admissionpedia.com/" target="_blank" rel="noopener">AdmissionPedia<i class="arrow" aria-hidden="true"></i></a>
+            <a href="https://www.pixground.com/" target="_blank" rel="noopener">Pixground<i class="arrow" aria-hidden="true"></i></a>
+            <a href="https://iot-experience.vercel.app/" target="_blank" rel="noopener">IoT Experience<i class="arrow" aria-hidden="true"></i></a>
+            <a href="https://www.acetechlimited.net/" target="_blank" rel="noopener">AceTech Limited<i class="arrow" aria-hidden="true"></i></a>
+          </div>
+        </div>
+        <a class="portfolio-link reveal" href="https://www.upwork.com/freelancers/~018d05489a822953e7" target="_blank" rel="noopener">
+          <span class="pl-num">106</span>
+          <span class="pl-text"><b>More pieces in my Upwork portfolio</b><span>Web apps, dashboards, payment systems and front end builds, each with screenshots.</span></span>
+          <i class="arrow" aria-hidden="true"></i>
+        </a>
+      </div>
+    </section>
+
+    <!-- CODE / SKYLINE -->
+    <section class="code section" id="code">
+      <div class="wrap">
+        <div class="code-head">
+          <div>
+            <p class="eyebrow reveal"><span class="idx">05</span> In the code, every day</p>
+            <h2 class="h2 reveal"><span class="big-num" data-count="16747" data-gh="total">16,747</span> contributions in <em data-gh="span">six years.</em></h2>
+          </div>
+          <div class="code-side">
+            <p class="body reveal">Most of my work lives in private client repositories, so this is its honest outline: every day of my GitHub history since <span data-gh="since">2021</span>, one tower per day, one block per year. The skyline keeps rising. Drag to fly around it, pick a year to zoom in, and point at any tower to read the day.</p>
+            <div class="mini-stats reveal">
+              <div><span class="mini-num" data-gh="active">1,321</span><span class="mini-label mono">active days</span></div>
+              <div><span class="mini-num" data-gh="lastYear">6,285</span><span class="mini-label mono">in the last twelve months</span></div>
+              <div><span class="mini-num" data-gh="best">344</span><span class="mini-label mono">on the busiest day</span></div>
+            </div>
+            <p class="gh-live mono reveal"><span class="live-dot"></span>Live from GitHub, refreshed every night <span class="sep">·</span> last update <span data-gh="updated">22 December 2026</span></p>
+          </div>
+        </div>
+        <div class="sky-years reveal" id="skyYears" role="group" aria-label="Choose a year"></div>
+        <div class="skyline-wrap reveal">
+          <canvas id="skyline" role="img" aria-label="A 3D city of every day of GitHub contributions from 2021 to 2026: 185 in 2021, 957 in 2022, 889 in 2023, 3,269 in 2024, 5,221 in 2025 and 6,226 in 2026, 16,747 in total. The busiest day was 2 December 2026 with 344."></canvas>
+          <div class="sky-tip mono" id="skyTip" hidden></div>
+          <div class="sky-zoom">
+            <button type="button" id="skyIn" aria-label="Zoom in"><i class="pl" aria-hidden="true"></i></button>
+            <button type="button" id="skyOut" aria-label="Zoom out"><i class="mi" aria-hidden="true"></i></button>
+            <button type="button" id="skyReset" class="mono">Reset</button>
+          </div>
+          <p class="sky-hint mono">Drag to orbit <span class="sep">·</span> pinch or use the buttons to zoom</p>
+          <p class="sky-legend mono"><span>Less</span><i></i><i></i><i></i><i></i><span>More</span></p>
+          <a class="sky-gh mono" href="https://github.com/bimashazaman" target="_blank" rel="noopener">github.com/bimashazaman<i class="arrow" aria-hidden="true"></i></a>
+        </div>
+      </div>
+    </section>
+
+    <!-- REVIEWS -->
+    <section class="reviews section" id="reviews">
+      <div class="wrap">
+        <div class="reviews-head">
+          <div>
+            <p class="eyebrow reveal"><span class="idx">06</span> Client reviews</p>
+            <h2 class="h2 reveal">Rated <em>5.0</em> by the people who paid for it.</h2>
+          </div>
+          <div class="score reveal">
+            <div class="score-big"><span>5.0</span><span class="stars stars-lg" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span></div>
+            <div class="score-rows">
+              <p><b>8</b> Upwork reviews</p>
+              <p><b>548</b> hours billed on Upwork</p>
+              <p><b>6</b> LinkedIn recommendations</p>
+            </div>
+          </div>
+        </div>
+        <div class="ring-stage reveal" id="ringStage" role="region" aria-roledescription="carousel" aria-label="Client reviews">
+          <div class="ring" id="ring"></div>
+        </div>
+        <div class="ring-ui reveal">
+          <button class="ring-btn" id="ringPrev" type="button" aria-label="Previous review"><i class="arrow" aria-hidden="true"></i></button>
+          <p class="mono ring-count" id="ringCount" aria-live="polite">01 / 09</p>
+          <button class="ring-btn" id="ringNext" type="button" aria-label="Next review"><i class="arrow" aria-hidden="true"></i></button>
+          <p class="mono ring-note">Quoted word for word from Upwork and LinkedIn</p>
+        </div>
+        <div class="review-links reveal">
+          <a class="link-arrow" href="https://www.upwork.com/freelancers/~018d05489a822953e7" target="_blank" rel="noopener">Read them on Upwork<i class="arrow" aria-hidden="true"></i></a>
+          <a class="link-arrow" href="https://www.linkedin.com/in/bimasha-zaman/" target="_blank" rel="noopener">Recommendations on LinkedIn<i class="arrow" aria-hidden="true"></i></a>
+        </div>
+      </div>
+    </section>
+
+    <!-- EXPERIENCE -->
+    <section class="experience section" id="experience">
+      <div class="wrap">
+        <div class="section-head">
+          <p class="eyebrow reveal"><span class="idx">07</span> Experience</p>
+          <h2 class="h2 reveal">Ten years of shipping, <em>one habit:</em> do it properly.</h2>
+        </div>
+        <ol class="timeline">
+          <li class="reveal"><span class="t-when mono">2026 to now</span><div class="t-what"><h3>Bizam <span>Product Captain, full stack engineer</span></h3><p>A professional platform for jobs, gigs, escrow, property, courses and calls, plus an AI app builder, AI teammates and a desktop AI IDE built on Code OSS. 1,180 merged pull requests this year.</p></div><span class="t-where mono">Remote</span></li>
+          <li class="reveal"><span class="t-when mono">Building now</span><div class="t-what"><h3>Keeprate <span>Founder</span></h3><p>My own AI app that helps Shopify merchants cut return rates by fixing why customers send things back.</p></div><span class="t-where mono">Prelaunch</span></li>
+          <li class="reveal"><span class="t-when mono">2025 to now</span><div class="t-what"><h3>Fineas <span>Full stack engineer, via Upwork</span></h3><p>An ongoing contract building out the Fineas platform for a client in Denmark.</p></div><span class="t-where mono">Denmark</span></li>
+          <li class="reveal"><span class="t-when mono">2023 to now</span><div class="t-what"><h3>Life Coach Hub <span>Senior Lead Software Engineer</span></h3><p>Payments, scheduling, session credits and multi coach portals on a live Laravel and React platform. 6,250 commits, the most on the team.</p></div><span class="t-where mono">United States</span></li>
+          <li class="reveal"><span class="t-when mono">2023 to 2025</span><div class="t-what"><h3>VaryGen <span>Founder and CEO</span></h3><p>Ran a small development team shipping web and mobile projects in Laravel, React and React Native.</p></div><span class="t-where mono">United Kingdom</span></li>
+          <li class="reveal"><span class="t-when mono">2023 to 2024</span><div class="t-what"><h3>My SaaS Team <span>Full Stack Engineer</span></h3><p>Built a real time financial dashboard in React and Laravel, with automated cash flow reports.</p></div><span class="t-where mono">Australia</span></li>
+          <li class="reveal"><span class="t-when mono">2022 to 2024</span><div class="t-what"><h3>Gjiganti <span>Senior Lead Software Engineer</span></h3><p>Built more than fifteen custom Laravel applications across ecommerce, finance and education.</p></div><span class="t-where mono">Finland</span></li>
+          <li class="reveal"><span class="t-when mono">2022 to 2023</span><div class="t-what"><h3>Evolov <span>Senior Software Engineer</span></h3><p>A job portal in Laravel and React, with Elasticsearch search and Stripe subscriptions.</p></div><span class="t-where mono">Norway</span></li>
+          <li class="reveal"><span class="t-when mono">2022 to 2023</span><div class="t-what"><h3>The PokerSocial Network <span>Full Stack Engineer</span></h3><p>React Native and Laravel apps for a social platform, with real time chat over WebSockets.</p></div><span class="t-where mono">India</span></li>
+          <li class="reveal"><span class="t-when mono">2022 to 2023</span><div class="t-what"><h3>AdmissionPedia <span>Senior Frontend Developer</span></h3><p>An admissions platform in Laravel and Next.js, with role based access and online fee payments. 468 hours, rated 5.0.</p></div><span class="t-where mono">India</span></li>
+          <li class="reveal"><span class="t-when mono">2022</span><div class="t-what"><h3>Upwork contracts <span>Independent engineer</span></h3><p>MERN, MEAN, Laravel and Alpine.js builds for clients in Germany, Turkey, Pakistan and Armenia. Every client who left a rating gave 5.0.</p></div><span class="t-where mono">Four countries</span></li>
+          <li class="reveal"><span class="t-when mono">2021 to 2022</span><div class="t-what"><h3>2expedition <span>Senior Software Engineer</span></h3><p>Full cycle web app development in Scrum, from first plan to release.</p></div><span class="t-where mono">Armenia</span></li>
+          <li class="reveal"><span class="t-when mono">2015 to 2019</span><div class="t-what"><h3>Tech Expert <span>Mentor</span></h3><p>Mentored new developers into working professionals, and learned to explain hard things simply.</p></div><span class="t-where mono">Bangladesh</span></li>
+        </ol>
+      </div>
+    </section>
+
+    <!-- CERTIFICATES -->
+    <section class="certs section" id="certificates">
+      <div class="wrap">
+        <div class="certs-head">
+          <div>
+            <p class="eyebrow reveal"><span class="idx">08</span> Always learning</p>
+            <h2 class="h2 reveal"><span class="big-num">48</span> certificates. <em>Every one verifiable.</em></h2>
+          </div>
+          <p class="body reveal">From agentic AI and Python to AWS, Django, Scrum and statistics, from Meta, Amazon Web Services, the University of Michigan and more. Every card opens the issuer's own verification page, so you can check it in one click.</p>
+        </div>
+        <div class="cert-bar reveal" id="certBar" aria-hidden="true"></div>
+        <div class="cert-filters reveal" id="certFilters" role="group" aria-label="Filter certificates"></div>
+        <div class="cert-grid" id="certGrid"></div>
+        <div class="cert-more">
+          <button class="btn btn-ghost" id="certMore" type="button"><span>Show all 48</span></button>
+        </div>
+        <noscript><p class="body">See all 48 certificates on <a class="link-arrow" href="https://www.linkedin.com/in/bimasha-zaman/details/certifications/">LinkedIn</a>.</p></noscript>
+      </div>
+    </section>
+
+    <!-- ENGAGE -->
+    <section class="engage section" id="engage">
+      <div class="wrap">
+        <div class="section-head">
+          <p class="eyebrow reveal"><span class="idx">09</span> Working together</p>
+          <h2 class="h2 reveal">Project, embedded, or just a <em>second opinion.</em></h2>
+        </div>
+        <div class="ways">
+          <article class="way reveal">
+            <h3>Fixed scope project</h3>
+            <p>A clear deliverable, price and timeline agreed up front. Best when you know what you need: an AI feature finished, an agent shipped or a shaky product made solid.</p>
+          </article>
+          <article class="way reveal">
+            <h3>Embedded with your team</h3>
+            <p>Senior hands inside your team a few days a week, building alongside your engineers, reviewing code and quietly raising the bar on reliability.</p>
+          </article>
+          <article class="way reveal">
+            <h3>Advisory and audits</h3>
+            <p>A focused review or a single call to get you unstuck. Is the idea sound, is it safe to launch, and what would I do next? Short and honest.</p>
+          </article>
+        </div>
+        <div class="principles">
+          <div class="principle reveal"><span class="mono">I</span><h3>Business question first</h3><p>Before any code, we agree what this needs to do, in numbers.</p></div>
+          <div class="principle reveal"><span class="mono">II</span><h3>Risky part first</h3><p>I prototype the hardest piece early, so we find out cheaply whether the idea survives real data.</p></div>
+          <div class="principle reveal"><span class="mono">III</span><h3>Reliable from day one</h3><p>Testing, monitoring and security go in at the start instead of being bolted on at the end.</p></div>
+          <div class="principle reveal"><span class="mono">IV</span><h3>No surprises</h3><p>You'll always know where things stand, because I overcommunicate on purpose.</p></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- FAQ -->
+    <section class="faq section" id="faq">
+      <div class="wrap faq-grid">
+        <div class="section-head">
+          <p class="eyebrow reveal"><span class="idx">10</span> Questions</p>
+          <h2 class="h2 reveal">The things you're <em>probably</em> wondering.</h2>
+        </div>
+        <div class="faq-list">
+          <details class="reveal"><summary>I'm not technical. Will I follow what you're saying?</summary><p>Every word. I explain things in plain English, whether that's what a database does or how an agent decides its next step. You bring the problem and I'll keep the jargon out of it.</p></details>
+          <details class="reveal"><summary>Can you work inside our existing codebase?</summary><p>That's most of my work. Life Coach Hub had years of history before I joined. I've since made more commits to it than anyone else on the team, rebuilding payments, scheduling and session credits while it stayed live and taking money.</p></details>
+          <details class="reveal"><summary>Which AI models do you use?</summary><p>Whichever fits the job. I build on Claude, OpenAI and Gemini, and choose between them on measured quality and cost rather than hype.</p></details>
+          <details class="reveal"><summary>We're in a different time zone. Does that work?</summary><p>It already does for clients in the US, Europe and Australia. I keep a few hours of overlap with your working day for calls, and the rest of the time you get written updates you can read over coffee.</p></details>
+          <details class="reveal"><summary>What happens when something breaks?</summary><p>All software breaks eventually. The difference is that monitoring shows it early, I tell you fast, and I fix it faster. No disappearing act and no finger pointing.</p></details>
+        </div>
+      </div>
+    </section>
+
+    <!-- CONTACT -->
+    <section class="contact" id="contact">
+      <div class="wrap contact-inner">
+        <p class="eyebrow reveal"><span class="idx">11</span> Contact</p>
+        <h2 class="contact-title reveal">Tell me what you're trying to <em>ship.</em></h2>
+        <p class="body reveal">Rough notes are welcome. Book a consultation and we'll talk through what you're building, where the real risk is, and what a sensible first step looks like. If I'm not the right fit, I'll say so and point you to someone who is.</p>
+        <div class="hero-cta reveal">
+          <a class="btn btn-big magnetic" href="https://www.upwork.com/services/consultation/development-it-bimasha-1564428339068612608" target="_blank" rel="noopener"><span>Book a consultation on Upwork</span><i class="arrow" aria-hidden="true"></i></a>
+          <a class="btn btn-ghost btn-big magnetic" href="mailto:bimashazaman1234@gmail.com"><span>Email me</span></a>
+        </div>
+        <p class="mono contact-note reveal">I read every message myself and reply within a day.</p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="wrap footer-inner">
+      <p class="mono">© 2026 Bimasha Zaman</p>
+      <nav class="footer-links mono" aria-label="Elsewhere">
+        <a href="https://www.linkedin.com/in/bimasha-zaman/" target="_blank" rel="noopener">LinkedIn</a>
+        <a href="https://github.com/bimashazaman" target="_blank" rel="noopener">GitHub</a>
+        <a href="https://www.upwork.com/freelancers/~018d05489a822953e7" target="_blank" rel="noopener">Upwork</a>
+        <a href="mailto:bimashazaman1234@gmail.com">Email</a>
+      </nav>
+      <p class="mono footer-note">Built by hand with Three.js. Every number here is real.</p>
+    </div>
+  </footer>
+
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>
