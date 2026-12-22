@@ -1,32 +1,29 @@
-# Pulls fresh GitHub numbers and redeploys the site to GitHub Pages, every
-# night just after midnight in Dhaka, on every push to main, and on demand
-# from the Actions tab. Nothing is committed back, so the daily refresh adds
-# no commits and no contributions to the graph it draws.
-name: Refresh GitHub numbers and deploy
+# Pulls fresh GitHub numbers every night just after midnight in Dhaka, or on
+# demand from the Actions tab, and commits them so GitHub Pages republishes
+# bimasha.com from the main branch.
+#
+# The commit is made by the github-actions bot, so the nightly refresh never
+# adds contributions to the graph it draws. A daily commit also keeps the
+# schedule alive, since GitHub pauses scheduled workflows in repositories with
+# no activity for 60 days.
+name: Refresh GitHub numbers
 
 on:
-  push:
-    branches: [main]
   schedule:
     - cron: '30 18 * * *' # 00:30 in Dhaka
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
   pages: write
-  id-token: write
-  actions: write # only to keep the nightly schedule switched on
 
 concurrency:
-  group: pages
+  group: refresh
   cancel-in-progress: false
 
 jobs:
-  deploy:
+  refresh:
     runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@v7
 
@@ -34,29 +31,32 @@ jobs:
         with:
           node-version: 22
 
-      # If GitHub is unreachable or the numbers look wrong, the script leaves
-      # the last good data in place and the site still deploys.
+      # If GitHub is unreachable or the numbers look wrong, the script exits
+      # with an error and leaves the last good data in place.
       - name: Pull fresh GitHub numbers
         run: node scripts/update-github.mjs
-        continue-on-error: true
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GH_USER: bimashazaman
 
-      - uses: actions/configure-pages@v6
+      - name: Commit the new numbers
+        id: commit
+        run: |
+          git add data/github.json index.html
+          if git diff --cached --quiet; then
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -q -m "Refresh GitHub numbers for $(TZ=Asia/Dhaka date +%F)" -m "Signed-off-by: Bimasha Zaman <bimashazaman1234@gmail.com>"
+          git push -q
+          echo "changed=true" >> "$GITHUB_OUTPUT"
 
-      - uses: actions/upload-pages-artifact@v5
-        with:
-          path: .
-
-      - id: deployment
-        uses: actions/deploy-pages@v5
-
-      # GitHub pauses scheduled workflows after 60 days without a commit.
-      # Re-enabling it on each nightly run keeps it going without commits.
-      - name: Keep the nightly schedule on
-        if: github.event_name == 'schedule'
-        continue-on-error: true
-        run: gh api -X PUT "repos/${{ github.repository }}/actions/workflows/site.yml/enable"
+      # Pushes made with the workflow token don't always start a Pages build,
+      # so ask for one directly.
+      - name: Republish the site
+        if: steps.commit.outputs.changed == 'true'
+        run: gh api -X POST "repos/${{ github.repository }}/pages/builds" --silent
         env:
           GH_TOKEN: ${{ github.token }}
