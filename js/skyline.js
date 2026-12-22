@@ -14,7 +14,7 @@ const SLAB = 7 + GAP;
 const H = 10;
 const fmt = new Intl.NumberFormat('en-US');
 
-export function initSkyline(canvas, tip, { data: gh, reduce, toolbar, zoomIn, zoomOut, reset }) {
+export function initSkyline(canvas, tip, { data: gh, reduce, toolbar, zoomIn, zoomOut, reset, work = {}, caption }) {
   const YEARS = gh.years, BEST = gh.best; // from data/github.json, rebuilt every night
   const wrap = canvas.parentElement;
   const NY = YEARS.length;
@@ -241,8 +241,14 @@ export function initSkyline(canvas, tip, { data: gh, reduce, toolbar, zoomIn, zo
     mat.uniforms.uFocus.value = k;
     toolbar.querySelectorAll('.yr').forEach((b) => b.setAttribute('aria-pressed', String(Number(b.dataset.k) === k)));
     slabs.forEach((s) => { s.material.opacity = k >= 0 && s.userData.k === k ? 0.09 : 0.035; });
+    if (caption) {
+      const Y = YEARS[k];
+      caption.textContent = !Y ? 'Pick a year to see what I was building then.'
+        : `${Y.year} · ${fmt.format(Y.total)} contributions${work[Y.year] ? ` · at work on ${work[Y.year]}` : ''}`;
+    }
     aim(); idle = 0;
   };
+  if (caption) caption.textContent = 'Pick a year to see what I was building then.';
   toolbar.addEventListener('click', (e) => { const b = e.target.closest('.yr'); if (b) setFocus(Number(b.dataset.k)); });
   zoomIn.addEventListener('click', () => { zoomK = clamp(zoomK / 1.35, 0.3, 1.6); aim(); idle = 0; });
   zoomOut.addEventListener('click', () => { zoomK = clamp(zoomK * 1.35, 0.3, 1.6); aim(); idle = 0; });
@@ -265,7 +271,8 @@ export function initSkyline(canvas, tip, { data: gh, reduce, toolbar, zoomIn, zo
     if (hover >= 0) {
       const [k, i] = inst[hover];
       const c = YEARS[k].days[i];
-      tip.innerHTML = `${fmtDate(k, i)} <span class="sep">·</span> <b>${c === 0 ? 'no' : fmt.format(c)}</b> contribution${c === 1 ? '' : 's'}`;
+      const on = work[YEARS[k].year];
+      tip.innerHTML = `${fmtDate(k, i)} <span class="sep">·</span> <b>${c === 0 ? 'no' : fmt.format(c)}</b> contribution${c === 1 ? '' : 's'}${on ? `<span class="tip-w">${on}</span>` : ''}`;
       tip.style.left = `${e.clientX - r.left}px`;
       tip.style.top = `${e.clientY - r.top}px`;
       tip.hidden = false;

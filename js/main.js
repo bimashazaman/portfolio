@@ -2,17 +2,16 @@
 // data.js, then handles reveals, nav, counters, word lighting, the review
 // ring, certificate filters, magnetic buttons, tilt and the WebGL scenes.
 
-import { COUNTRIES, REVIEWS, CERTS, CERT_GROUPS, STACK_GROUPS, STACK_TECH, STACK_PROJECTS } from './data.js?v=12';
-import { ghView } from './github-view.js?v=12';
+import { COUNTRIES, REVIEWS, CERTS, CERT_GROUPS, STACK_GROUPS, STACK_TECH, STACK_PROJECTS, LOOPS, YEAR_WORK } from './data.js?v=15';
+import { esc, countriesHTML, reviewsHTML, sortCerts, certsHTML, loopCardHTML } from './templates.js?v=15';
+import { ghView } from './github-view.js?v=15';
 
 const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 const finePointer = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
 const $ = (s, el = document) => el.querySelector(s);
 const $$ = (s, el = document) => [...el.querySelectorAll(s)];
 const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
-const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const pad = (n) => String(n).padStart(2, '0');
-const STARS = '<span class="stars" aria-label="Rated 5 out of 5"><i></i><i></i><i></i><i></i><i></i></span>';
 
 function hasWebGL() {
   try {
@@ -24,43 +23,77 @@ const webgl = hasWebGL();
 if (!webgl) document.documentElement.classList.add('no-webgl');
 
 /* ---------- content from data.js ---------- */
+// index.html already holds this markup, written there by scripts/prerender.mjs
+// for readers that never run scripts. Building it again here keeps the page
+// right even if someone edits data.js and forgets to rerun that script.
 const countriesEl = $('#countries');
-countriesEl.innerHTML = COUNTRIES.map((c, i) => `
-  <li class="reveal" data-country="${i}" tabindex="0">
-    <span class="c-code mono">${c.code}</span>
-    <span class="c-name">${esc(c.name)}</span>
-    <span class="c-who">${esc(c.who)}</span>
-    <span class="c-when">${esc(c.when)}</span>
-  </li>`).join('');
+countriesEl.innerHTML = countriesHTML(COUNTRIES);
+$('#ring').innerHTML = reviewsHTML(REVIEWS);
 
-const initials = (name) => name.replace(/[^A-Za-z ]/g, '').split(' ').filter(Boolean).slice(0, 2).map((w) => w[0]).join('').toUpperCase();
-$('#ring').innerHTML = REVIEWS.map((r, i) => `
-  <figure class="rv${r.q.length < 95 ? ' short' : ''}" data-i="${i}">
-    <div class="rv-top">
-      <span class="rv-src mono ${r.src === 'Upwork' ? 'up' : 'li'}">${r.src}</span>
-      ${r.stars ? STARS : '<span class="mono rv-rec">Recommendation</span>'}
-    </div>
-    <blockquote>“${esc(r.q)}”</blockquote>
-    <figcaption>
-      <span class="rv-av" aria-hidden="true">${initials(r.who)}</span>
-      <span class="rv-who"><b>${esc(r.who)}</b><span>${esc(r.role)}${r.when ? ` · ${esc(r.when)}` : ''}</span></span>
-    </figcaption>
-  </figure>`).join('');
-
-const MARKS = { 'Scrimba': 'Sc', 'Udemy': 'Ud', 'LinkedIn Learning': 'in', 'University of Michigan': 'UM', 'Meta': 'Me', 'Amazon Web Services': 'AWS', '365 Data Science': '365', 'NASBA': 'NA', 'Project Management Institute': 'PMI', 'IIBA': 'IIBA' };
 const order = CERT_GROUPS.map((g) => g.id);
-const certs = [...CERTS].sort((a, b) => order.indexOf(a.g) - order.indexOf(b.g));
+const certs = sortCerts(CERTS, CERT_GROUPS);
 const counts = Object.fromEntries(order.map((id) => [id, certs.filter((c) => c.g === id).length]));
 $('#certBar').innerHTML = CERT_GROUPS.map((g) => `<span class="seg seg-${g.id}" style="flex:${counts[g.id]}" data-g="${g.id}"><b>${counts[g.id]}</b></span>`).join('');
 $('#certFilters').innerHTML = [`<button type="button" class="chip" data-g="all" aria-pressed="true">All <b>${certs.length}</b></button>`]
   .concat(CERT_GROUPS.map((g) => `<button type="button" class="chip" data-g="${g.id}" aria-pressed="false"><i class="dot seg-${g.id}"></i>${g.label} <b>${counts[g.id]}</b></button>`)).join('');
-$('#certGrid').innerHTML = certs.map((c) => `
-  <a class="cert" data-g="${c.g}" href="${esc(c.u)}" target="_blank" rel="noopener">
-    <span class="cert-mark seg-${c.g}">${MARKS[c.by] || initials(c.by)}</span>
-    <span class="cert-t">${esc(c.t)}</span>
-    <span class="cert-by">${esc(c.by)}${c.d ? ` <span class="sep">·</span> ${esc(c.d)}` : ''}</span>
-    <span class="cert-v mono">Verify<i class="arrow" aria-hidden="true"></i></span>
-  </a>`).join('');
+$('#certGrid').innerHTML = certsHTML(certs);
+
+// Case studies open in full on a wide screen. On a phone they start as a
+// short summary, so the page can be scanned before it is read.
+const wide = window.matchMedia('(min-width: 900px)');
+$$('.case-more').forEach((d) => { d.open = wide.matches; });
+
+/* ---------- agent diagrams ---------- */
+// Three systems, one step at a time. This owns which system and which step
+// are showing. The 3D scene in loop.js draws it and reports picks, and the
+// tabs, the step buttons and the card work without it.
+const loopUI = (() => {
+  const root = $('#loop');
+  if (!root) return null;
+  root.classList.add('js');
+  const tabs = $$('.loop-tab', root), lists = $$('.ll', root), card = $('#loopCard');
+  let track = 0, step = 0, api = null, touring = !reduce, visible = false, timer = 0;
+
+  function draw(how) {
+    tabs.forEach((t, i) => t.setAttribute('aria-selected', String(i === track)));
+    lists.forEach((l, i) => {
+      l.classList.toggle('on', i === track);
+      $$('.loop-step', l).forEach((b, k) => {
+        b.setAttribute('aria-pressed', String(i === track && k === step));
+        b.classList.toggle('done', i === track && k < step);
+      });
+    });
+    card.setAttribute('aria-live', how === 'tour' ? 'off' : 'polite');
+    card.innerHTML = loopCardHTML(LOOPS[track], step);
+    if (api) api.show(track, step);
+  }
+  function set(t, st, how) {
+    track = t; step = st;
+    if (how !== 'tour') {                     // someone is driving: stop touring for a while
+      touring = false;
+      clearTimeout(timer);
+      timer = setTimeout(() => { touring = !reduce; }, 16000);
+    }
+    draw(how);
+  }
+  tabs.forEach((t, i) => t.addEventListener('click', () => set(i, 0, 'click')));
+  lists.forEach((l, i) => l.addEventListener('click', (e) => {
+    const b = e.target.closest('.loop-step');
+    if (b) set(i, Number(b.dataset.step), 'click');
+  }));
+  $$('a[data-loop]').forEach((a) => a.addEventListener('click', () => {
+    const i = LOOPS.findIndex((l) => l.id === a.dataset.loop);
+    if (i >= 0) set(i, 0, 'click');
+  }));
+  new IntersectionObserver((es) => { visible = es.some((e) => e.isIntersecting); }, { threshold: 0.3 }).observe(root);
+  setInterval(() => {
+    if (!touring || !visible || document.hidden) return;
+    step = (step + 1) % LOOPS[track].steps.length;
+    draw('tour');
+  }, 3400);
+  draw('tour');
+  return { attach(a) { api = a; api.show(track, step); }, pick: (i) => set(track, i, 'click') };
+})();
 
 /* ---------- intro ---------- */
 const start = () => requestAnimationFrame(() => document.body.classList.add('loaded'));
@@ -445,7 +478,7 @@ const stackMap = (() => {
 
 /* ---------- WebGL scenes ---------- */
 if (webgl) {
-  import('./world.js?v=12')
+  import('./world.js?v=15')
     .then(({ initWorld }) => {
       const world = initWorld($('#world'), { reach: $('#reach'), labels: $('#gLabels'), hud: $('#hud'), finale: $('#contact'), reduce });
       $$('#countries li').forEach((li) => {
@@ -465,17 +498,29 @@ if (webgl) {
   const pipeIO = new IntersectionObserver((entries) => {
     if (!entries.some((e) => e.isIntersecting)) return;
     pipeIO.disconnect();
-    import('./pipeline.js?v=12')
+    import('./pipeline.js?v=15')
       .then(({ initPipeline }) => initPipeline(pipeCanvas, { labels: $('#pipeLabels'), getStage: () => pipeStage, reduce, still: pipeStill }))
       .catch((err) => { console.warn('Pipeline scene unavailable:', err); });
   }, { rootMargin: '600px 0px' });
   pipeIO.observe(pipeCanvas);
 
+  const loopStage = $('#loopStage');
+  if (loopStage && loopUI) {
+    const loopIO = new IntersectionObserver((entries) => {
+      if (!entries.some((e) => e.isIntersecting)) return;
+      loopIO.disconnect();
+      import('./loop.js?v=15')
+        .then(({ initLoop }) => loopUI.attach(initLoop($('#loopCanvas'), { stage: loopStage, labels: $('#loopLabels'), loops: LOOPS, reduce, onPick: loopUI.pick })))
+        .catch((err) => console.warn('Agent diagram unavailable:', err));
+    }, { rootMargin: '500px 0px' });
+    loopIO.observe(loopStage);
+  }
+
   const stackStage = $('#stackStage');
   const stackIO = new IntersectionObserver((entries) => {
     if (!entries.some((e) => e.isIntersecting)) return;
     stackIO.disconnect();
-    import('./stack.js?v=12')
+    import('./stack.js?v=15')
       .then(({ initStack }) => stackMap.attach(initStack($('#stackCanvas'), { stage: stackStage, labels: $('#stackLabels'), groups: STACK_GROUPS, tech: STACK_TECH, projects: STACK_PROJECTS, reduce, onPick: stackMap.pick })))
       .catch((err) => console.warn('Stack map unavailable:', err));
   }, { rootMargin: '500px 0px' });
@@ -486,8 +531,8 @@ if (webgl) {
     const io = new IntersectionObserver((entries) => {
       if (!entries.some((e) => e.isIntersecting)) return;
       io.disconnect();
-      import('./skyline.js?v=12')
-        .then(({ initSkyline }) => ghData.then((data) => initSkyline(skyCanvas, $('#skyTip'), { data, reduce, toolbar: $('#skyYears'), zoomIn: $('#skyIn'), zoomOut: $('#skyOut'), reset: $('#skyReset') })))
+      import('./skyline.js?v=15')
+        .then(({ initSkyline }) => ghData.then((data) => initSkyline(skyCanvas, $('#skyTip'), { data, reduce, toolbar: $('#skyYears'), zoomIn: $('#skyIn'), zoomOut: $('#skyOut'), reset: $('#skyReset'), work: YEAR_WORK, caption: $('#skyCap') })))
         .catch((err) => console.warn('Skyline unavailable:', err));
     }, { rootMargin: '400px 0px' });
     io.observe(skyCanvas);

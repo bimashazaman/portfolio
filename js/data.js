@@ -155,3 +155,62 @@ export const STACK_TECH = [
   { id: 'actions', name: 'GitHub Actions', g: 'ops', in: ['bench', 'lch'] },
   { id: 'do', name: 'DigitalOcean', g: 'ops', in: ['bizam', 'bench'] },
 ];
+
+// ---- the agent diagrams ----
+// Three systems from the case studies, one step at a time. Every sentence
+// and number here restates something a case study already says, so if a case
+// study changes, change the matching step too.
+//   k   the shape drawn for the step: store, model, check, fix, machine, gate
+//   s   the short name written under the shape, t the full title
+//   n   an optional number, with nl as the words that follow it
+//   back  for a step that loops, the index of the step it returns to
+export const LOOPS = [
+  {
+    id: 'ide', label: 'Code editor agent', case: 'case-ide',
+    note: '848 commits and 1,013 tests went into this editor.',
+    steps: [
+      { k: 'store', s: 'Search', t: 'Search three ways', d: 'The codebase is searched by keyword, by meaning and through the import graph, all at once.' },
+      { k: 'model', s: 'Reader', t: 'A reader picks the files', d: 'A cheap, fast model reads the results and picks up to 12 files that matter.', n: '76%', nl: 'of the time the right file is in its top twelve, up from 65%, on 160 real pull requests' },
+      { k: 'model', s: 'Coder', t: 'A coder writes the change', d: 'A stronger model writes the edit.', n: '4', nl: 'model families it can run on: Claude, OpenAI, Gemini and DeepSeek' },
+      { k: 'check', s: 'Tests', t: 'Your tests run', d: 'The agent runs your tests and compares them with a baseline taken before the change.' },
+      { k: 'fix', s: 'Fix', t: 'It fixes what it broke', d: 'Anything the change broke goes back to be fixed before you see a thing.', back: 2 },
+      { k: 'gate', s: 'You approve', t: 'You approve the diff', d: 'Only then do you get a diff. Nothing lands until you say yes.' },
+    ],
+  },
+  {
+    id: 'agent', label: 'Weekday maintenance agent', case: 'case-agent',
+    note: 'Every run works inside a sandbox.',
+    steps: [
+      { k: 'check', s: 'Tests', t: 'Run the tests', d: 'Every weekday the run starts by running the tests.' },
+      { k: 'machine', s: 'Boot', t: 'Boot the app', d: 'It boots the app to make sure it really starts.' },
+      { k: 'model', s: 'Find bugs', t: 'Find real bugs', d: 'It hunts through the codebase for real bugs.' },
+      { k: 'fix', s: 'Draft fixes', t: 'Draft the fixes', d: 'Each fix becomes a pull request on its own isolated branch.', n: '3', nl: 'pull requests at most in one run' },
+      { k: 'store', s: 'Tickets', t: 'Update the tickets', d: 'It updates the Jira tickets for what it touched.', n: '10', nl: 'tickets at most in one run' },
+      { k: 'store', s: 'Briefing', t: 'Send the briefing', d: 'It emails me a short briefing on the run.' },
+      { k: 'gate', s: 'Human review', t: 'A person reviews it', d: 'Nothing merges until a person has reviewed the change.', n: '100%', nl: 'of changes reviewed by a person before they merge' },
+    ],
+  },
+  {
+    id: 'bench', label: 'Nightly benchmark', case: 'case-bench',
+    note: '63 nightly runs on record.',
+    steps: [
+      { k: 'machine', s: 'Machine', t: 'A machine spins up', d: 'Every night a short lived cloud machine starts, just for this run.' },
+      { k: 'store', s: 'Tasks', t: 'Frozen tasks load', d: 'Real bug fixes, frozen and checksummed, with a SWE-bench Verified exam among the task sets.', n: '60', nl: 'frozen tasks in the nightly set' },
+      { k: 'model', s: 'Model fixes', t: 'Models write fixes', d: 'Each coding model attempts the fix, and the harness applies its edits.' },
+      { k: 'check', s: 'Tests', t: 'The project\'s tests decide', d: 'The project\'s own tests run, so a fix either works or it doesn\'t.' },
+      { k: 'store', s: 'Record', t: 'Every attempt is recorded', d: 'How it ended, how many tokens it used and what it cost.', n: '17 to 21', nl: 'of 60 fixed a night by the model this picked, against 5.7 for the one before' },
+      { k: 'gate', s: 'Publish', t: 'Publish, then delete', d: 'The results are published and the machine deletes itself.', n: '$2', nl: 'a night, roughly, behind three hard stops on time and spend' },
+    ],
+  },
+];
+
+// ---- what each year of the contribution city was spent on ----
+// Taken from the experience timeline, so keep the two in step.
+export const YEAR_WORK = {
+  2021: '2expedition',
+  2022: 'Evolov, AdmissionPedia, Gjiganti and Upwork contracts',
+  2023: 'Life Coach Hub, My SaaS Team, Gjiganti and VaryGen',
+  2024: 'Life Coach Hub, My SaaS Team, Gjiganti and VaryGen',
+  2025: 'Life Coach Hub, Fineas and VaryGen',
+  2026: 'Bizam, Life Coach Hub and Fineas',
+};

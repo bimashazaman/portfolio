@@ -18,12 +18,24 @@ The case study figures, reviews, countries and certificates are written by hand 
 
 ## The 3D scenes
 
-There are four, each in its own file under `js/`, and each one loads only when its section is about to come into view.
+There are five, each in its own file under `js/`, and each one loads only when its section is about to come into view.
 
-`world.js` draws the hero core, turns it into the globe as you scroll, and brings the core back as a rising dome behind the contact section. `pipeline.js` is the pinned "demo to product" scene. The page works out a stage number from 0 to 4.4 from the scroll position, and both the text and the scene read that one number. `stack.js` is the map of tools and products. Its links live in `js/data.js` under `STACK_TECH`, and every link there should match something the page already says in a case study or the timeline. `skyline.js` is the GitHub contribution city.
+`world.js` draws the hero core, turns it into the globe as you scroll, and brings the core back as a rising dome behind the contact section. `pipeline.js` is the pinned "demo to product" scene. The page works out a stage number from 0 to 4.4 from the scroll position, and both the text and the scene read that one number. `stack.js` is the map of tools and products. Its links live in `js/data.js` under `STACK_TECH`, and every link there should match something the page already says in a case study or the timeline. `skyline.js` is the GitHub contribution city, and `YEAR_WORK` in `js/data.js` says what each year was spent on. `loop.js` draws the three agent diagrams in the work section. Their steps and numbers live in `js/data.js` under `LOOPS`, and every number there should match the case study it belongs to.
 
 Visitors who ask their system for reduced motion get a still picture of the pipeline with the four steps laid out as a grid, and the stack map stops turning by itself.
 
+## Content that readers without scripts can see
+
+Search engines, link previews and AI assistants often read a page without running its scripts. So the reviews, countries, certificates, agent diagram steps and the question and answer data for search are written straight into `index.html`, between pairs of comments such as `<!--pre:reviews-->` and `<!--/pre:reviews-->`. The same templates in `js/templates.js` build them in the browser, so the two can't drift apart.
+
+After you edit `js/data.js` or the questions near the bottom of `index.html`, run this once and commit the result.
+
+```bash
+node scripts/prerender.mjs
+```
+
+The picture that shows when someone shares the link is `img/og.jpg`, 1200 by 630. It repeats the headline, so remake it if the headline changes.
+
 ## After changing any script or style
 
-Browsers and GitHub Pages hold on to files for a few minutes, so a visitor can end up with a new page and an old script. To prevent that, every local script and the stylesheet carry a version tag such as `?v=12`. When you change anything in `js/` or `css/`, raise that number everywhere it appears in `index.html`, `js/main.js` and `js/world.js`. A search and replace for the old tag does it in one go.
+Browsers and GitHub Pages hold on to files for a few minutes, so a visitor can end up with a new page and an old script. To prevent that, every local script and the stylesheet carry a version tag such as `?v=15`. When you change anything in `js/` or `css/`, raise that number everywhere it appears in `index.html`, `js/main.js` and `js/world.js`. A search and replace for the old tag does it in one go.
