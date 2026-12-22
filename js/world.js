@@ -539,10 +539,14 @@ export function initWorld(canvas, { reach, labels, hud, reduce, onReady }) {
     const cs = L.coreScale * (1 - collapse * 0.97);
     core.position.set(L.core.x + tiltV.x * 0.12, L.core.y + tiltV.y * 0.1, 0);
     core.scale.setScalar(Math.max(cs, 0.0001));
-    core.visible = cs > 0.01;
+    // The core sits just inside the globe once it has shrunk, and its veins
+    // are bright enough for the bloom to blow even a tiny ember up into a
+    // big glow, so it dims as it collapses and switches off entirely.
+    core.visible = collapse < 0.98;
     coreMesh.rotation.y += dt * 0.08; coreMesh.rotation.x = tiltV.y * -0.3;
     shellGroup.rotation.y -= dt * 0.05; shellGroup.rotation.z += dt * 0.02;
     coreMat.uniforms.uTime.value = time; coreMat.uniforms.uHeat.value = heat;
+    coreMat.uniforms.uO.value = Math.pow(1 - collapse, 1.6);
     nodeMat.uniforms.uTime.value = time; nodeMat.uniforms.uO.value = 1 - collapse;
     shellMat.opacity = 0.12 * (1 - collapse);
     dust.rotation.y = tiltV.x * 0.05 + time * 0.004; dust.rotation.x = tiltV.y * -0.03;
