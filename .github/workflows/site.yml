@@ -1,16 +1,15 @@
-# Pulls fresh GitHub numbers every night just after midnight in Dhaka, or on
-# demand from the Actions tab, and commits them so GitHub Pages republishes
-# bimasha.com from the main branch.
+# Pulls fresh GitHub numbers when started by hand from the Actions tab, and
+# commits them so GitHub Pages republishes bimasha.com from the main branch.
 #
-# The commit is made by the github-actions bot, so the nightly refresh never
-# adds contributions to the graph it draws. A daily commit also keeps the
-# schedule alive, since GitHub pauses scheduled workflows in repositories with
-# no activity for 60 days.
+# The daily refresh does not run here. A scheduled task runs the same script
+# once a day and commits the result, as the README explains, so this workflow
+# has no schedule of its own and stays as a manual backup.
+#
+# The commit is made by the github-actions bot, so a refresh from here never
+# adds contributions to the graph it draws.
 name: Refresh GitHub numbers
 
 on:
-  schedule:
-    - cron: '30 18 * * *' # 00:30 in Dhaka
   workflow_dispatch:
 
 permissions:

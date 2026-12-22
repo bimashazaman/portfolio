@@ -1,8 +1,9 @@
 #!/usr/bin/env node
 // Pulls the GitHub numbers the portfolio shows and writes data/github.json,
 // then writes the same numbers into index.html so the page is right even
-// before its scripts run. The nightly workflow in .github/workflows/site.yml
-// runs this before every deploy.
+// before its scripts run. A scheduled task runs this once a day and commits
+// the result, and the workflow in .github/workflows/site.yml can run it by
+// hand.
 //
 // It reads the same public contribution calendar a visitor sees on the
 // GitHub profile, which already counts private work, so the numbers match the
@@ -15,6 +16,8 @@
 //   GITHUB_TOKEN=... node scripts/update-github.mjs   same, with the API as backup
 
 import { readFile, writeFile, mkdir } from 'node:fs/promises';
+import { execFile } from 'node:child_process';
+import { promisify } from 'node:util';
 import { ghView } from '../js/github-view.js';
 
 const USER = process.env.GH_USER || 'bimashazaman';
@@ -25,6 +28,31 @@ const HTML = new URL('index.html', ROOT);
 const UA = 'portfolio-stats (+https://github.com/' + USER + ')';
 
 const iso = (d) => d.toISOString().slice(0, 10);
+const curl = promisify(execFile);
+
+// Fetch a page as text. Some hosted runners only reach the internet through a
+// proxy that Node's own fetch ignores and curl respects, so a request that
+// cannot connect at all is tried once more with curl. An answer from GitHub
+// that is an error stays an error.
+async function httpGet(url, accept) {
+  try {
+    const r = await fetch(url, { headers: { 'User-Agent': UA, Accept: accept } });
+    if (!r.ok) throw Object.assign(new Error(`${url} answered ${r.status}`), { answered: true });
+    return await r.text();
+  } catch (err) {
+    if (err.answered) throw err;
+    try {
+      const { stdout } = await curl(
+        'curl',
+        ['-sS', '--fail', '--location', '--max-time', '40', '-A', UA, '-H', `Accept: ${accept}`, url],
+        { maxBuffer: 64 * 1024 * 1024 },
+      );
+      return stdout;
+    } catch (e) {
+      throw new Error(`${url} could not be reached: ${String(e.stderr || e.message).trim().slice(0, 200)}`);
+    }
+  }
+}
 
 async function gql(query, variables) {
   const r = await fetch('https://api.github.com/graphql', {
@@ -70,11 +98,10 @@ async function viaGraphQL() {
   };
 }
 
-async function viaPublicPages() {
+async function viaPublicPages(prev) {
   const get = async (url, json = false) => {
-    const r = await fetch(url, { headers: { 'User-Agent': UA, Accept: json ? 'application/vnd.github+json' : 'text/html' } });
-    if (!r.ok) throw new Error(`${url} answered ${r.status}`);
-    return json ? r.json() : r.text();
+    const text = await httpGet(url, json ? 'application/vnd.github+json' : 'text/html');
+    return json ? JSON.parse(text) : text;
   };
   // The calendar is a table of cells with ids, and a tooltip per cell that
   // says "12 contributions on March 3rd." or "No contributions on ...".
@@ -92,8 +119,19 @@ async function viaPublicPages() {
     }
     if (!n) throw new Error('the contribution calendar page has changed shape');
   };
-  const profile = await get(`https://api.github.com/users/${USER}`, true);
-  const first = new Date(profile.created_at).getUTCFullYear();
+  // The profile gives the first year and the follower and repository counts.
+  // Without a token GitHub allows 60 of these lookups an hour for each
+  // address, and a shared runner can find them all used. The calendar pages
+  // have no such limit, so when the lookup is refused the run carries on with
+  // the first year and the two counts from the last good data.
+  let profile = null;
+  try {
+    profile = await get(`https://api.github.com/users/${USER}`, true);
+  } catch (err) {
+    if (!prev?.years?.length) throw err;
+    console.warn(`Profile lookup failed, keeping the last follower and repository counts. ${err.message}`);
+  }
+  const first = profile ? new Date(profile.created_at).getUTCFullYear() : Math.min(...prev.years.map((y) => y.year));
   const now = new Date().getUTCFullYear();
   const cal = {};
   const years = [];
@@ -105,8 +143,8 @@ async function viaPublicPages() {
   const ly = /([\d,]+)\s+contributions?\s+in\s+the\s+last\s+year/i.exec(recent.replace(/\s+/g, ' '));
   return {
     source: 'public calendar',
-    followers: profile.followers,
-    publicRepos: profile.public_repos,
+    followers: profile ? profile.followers : prev.followers,
+    publicRepos: profile ? profile.public_repos : prev.publicRepos,
     lastYear: ly ? Number(ly[1].replace(/,/g, '')) : null,
     years,
     cal,
@@ -176,8 +214,9 @@ function bake(html, v) {
 }
 
 async function main() {
+  const prev = await readFile(OUT, 'utf8').then(JSON.parse).catch(() => null);
   let src;
-  try { src = await viaPublicPages(); }
+  try { src = await viaPublicPages(prev); }
   catch (err) {
     if (!TOKEN) throw err;
     console.warn(`Public calendar failed, using the GraphQL API instead. ${err.message}`);
@@ -186,7 +225,6 @@ async function main() {
   const data = build(src);
 
   // Refuse a result that looks broken rather than wipe the chart.
-  const prev = await readFile(OUT, 'utf8').then(JSON.parse).catch(() => null);
   if (!data.years.length || data.total <= 0) throw new Error('GitHub returned no contributions, keeping the last good data');
   if (prev && data.total < prev.total * 0.9) {
     throw new Error(`total fell from ${prev.total} to ${data.total}, which looks like a bad read, keeping the last good data`);

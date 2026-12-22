@@ -6,7 +6,11 @@ The source of my portfolio site. It's plain HTML, CSS and JavaScript with Three.
 
 Everything the site says about my GitHub activity comes from `data/github.json`: the six year contribution city, the totals, the busiest day, the last twelve months and the date of the last update. `scripts/update-github.mjs` rebuilds that file from the same public contribution calendar a visitor sees on my GitHub profile, then writes the fresh numbers into `index.html` so the page is right even before its scripts run.
 
-The workflow in `.github/workflows/site.yml` runs that script every night at 00:30 Dhaka time, and whenever it's started by hand from the Actions tab. It commits the new numbers as the github-actions bot, so the refresh never adds activity to the graph it draws, and GitHub Pages republishes bimasha.com from the `main` branch. If GitHub can't be reached, or the new numbers look wrong, the script stops and the site keeps the last good data.
+A scheduled task in my Claude Code account runs that script once a day at 06:30 Dhaka time, which is half an hour after GitHub closes the day in UTC. When the numbers have changed it commits `data/github.json` and `index.html` straight to `main`, and GitHub Pages republishes bimasha.com from there. The commit is written under the name "bimasha.com daily refresh" with an address that belongs to no GitHub account, so the refresh never adds activity to the graph it draws. If GitHub can't be reached, or the new numbers look wrong, the script stops and the site keeps the last good data. The task is listed at claude.ai/code/routines, where it can be paused, started by hand or moved to another time.
+
+The script needs no token. It reads the public calendar pages, and it asks GitHub's API only for the follower and repository counts. That API allows 60 lookups an hour for each address without a token, so when a shared runner finds them used up, the script keeps the two counts from the last good run and carries on.
+
+The workflow in `.github/workflows/site.yml` does the same refresh when it's started by hand from the Actions tab. It has no schedule of its own.
 
 To refresh locally, run this from the project folder:
 
