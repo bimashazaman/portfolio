@@ -10,7 +10,8 @@ import * as THREE from 'three';
 import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
-import { COUNTRIES, HOME } from './data.js?v=15';
+import { lite, governor } from './device.js?v=21';
+import { COUNTRIES, HOME } from './data.js?v=21';
 
 THREE.ColorManagement.enabled = false;
 
@@ -35,7 +36,7 @@ async function loadSampler(timeout = 5000) {
       import('topojson-client'),
     ]);
     const fc = topojson.feature(topo, topo.objects.countries);
-    const W = 2048, H = 1024, STEP = 18;
+    const W = lite ? 1024 : 2048, H = W / 2, STEP = 18;   // a phone's globe needs half the map
     const cv = document.createElement('canvas'); cv.width = W; cv.height = H;
     const g = cv.getContext('2d', { willReadFrequently: true });
     g.fillStyle = '#000'; g.fillRect(0, 0, W, H);
@@ -253,7 +254,7 @@ export function initWorld(canvas, { reach, labels, hud, finale, reduce, onReady 
   const camera = new THREE.PerspectiveCamera(35, 1, 0.1, 200);
   camera.position.set(0, 0, 9);
 
-  const rt = new THREE.WebGLRenderTarget(1, 1, { type: THREE.HalfFloatType, samples: 4 });
+  const rt = new THREE.WebGLRenderTarget(1, 1, { type: THREE.HalfFloatType, samples: lite ? 2 : 4 });
   const composer = new EffectComposer(renderer, rt);
   composer.addPass(new RenderPass(scene, camera));
   const bloom = new UnrealBloomPass(new THREE.Vector2(256, 256), 0.95, 0.65, 0.18);
@@ -336,7 +337,13 @@ export function initWorld(canvas, { reach, labels, hud, finale, reduce, onReady 
     for (let i = 0; i < (small ? 500 : 1100); i++) { const v = new THREE.Vector3().randomDirection().multiplyScalar(14 + Math.random() * 26); p.push(v.x, v.y, v.z - 10); }
     dustGeo.setAttribute('position', new THREE.Float32BufferAttribute(p, 3));
   }
-  const dustMat = new THREE.PointsMaterial({ color: 0x8a8378, size: 0.06, transparent: true, opacity: 0.55, depthWrite: false });
+  // a soft round dot: plain points are squares, and one drifting close to the
+  // camera showed up as a grey box on a phone
+  const dot = document.createElement('canvas'); dot.width = dot.height = 32;
+  const dg = dot.getContext('2d'), grad = dg.createRadialGradient(16, 16, 0, 16, 16, 16);
+  grad.addColorStop(0, 'rgba(255,255,255,1)'); grad.addColorStop(0.45, 'rgba(255,255,255,.7)'); grad.addColorStop(1, 'rgba(255,255,255,0)');
+  dg.fillStyle = grad; dg.fillRect(0, 0, 32, 32);
+  const dustMat = new THREE.PointsMaterial({ color: 0x8a8378, size: 0.085, map: new THREE.CanvasTexture(dot), transparent: true, opacity: 0.55, depthWrite: false });
   const dust = new THREE.Points(dustGeo, dustMat);
   scene.add(dust);
 
@@ -444,17 +451,28 @@ export function initWorld(canvas, { reach, labels, hud, finale, reduce, onReady 
   });
 
   const labelW = COUNTRIES.map(() => 0), labelO = COUNTRIES.map(() => 0);
+  let labelsLive = false;
   document.fonts && document.fonts.ready.then(() => labelW.fill(0));
 
   /* ---------- layout ---------- */
-  const L = { core: new THREE.Vector3(), coreScale: 1, globePos: new THREE.Vector3(), globeScale: 1, mobile: false, perPx: 0.01, vh: 1, finScale: 0.7 };
+  const L = { core: new THREE.Vector3(), coreScale: 1, globePos: new THREE.Vector3(), globeScale: 1, mobile: false, perPx: 0.01, vh: 1, finScale: 0.7, w: 0, h: 0, dpr: 0 };
+  // If frames run long the scene gives up pixels first, then the glow.
+  let quality = 0, glow = true;
+  const gov = governor('hero', (level) => { quality = level; if (level >= 2) glow = false; layout(); });
   function layout() {
-    const w = window.innerWidth, h = window.innerHeight;
-    const dpr = Math.min(window.devicePixelRatio || 1, 1.6);
+    // The canvas is as tall as the screen with the browser's bars tucked away,
+    // so it keeps one size while a phone's address bar slides in and out.
+    // Sizing it from the window instead rebuilt every buffer on each slide.
+    const w = canvas.clientWidth || window.innerWidth, h = canvas.clientHeight || window.innerHeight;
+    const dpr = Math.min(window.devicePixelRatio || 1, lite ? 1.3 : 1.6) * [1, 0.8, 0.72][quality];
+    if (w === L.w && h === L.h && dpr === L.dpr) return;
+    L.w = w; L.h = h; L.dpr = dpr;
     renderer.setPixelRatio(dpr);
     renderer.setSize(w, h, false);
     composer.setPixelRatio(dpr);
     composer.setSize(w, h);
+    // on a phone the glow is worked out at half size, which is most of what it costs
+    if (lite) bloom.setSize(Math.round(w * dpr * 0.5), Math.round(h * dpr * 0.5));
     camera.aspect = w / h; camera.updateProjectionMatrix();
     pointsMat.uniforms.uPR.value = dpr; markerMat.uniforms.uPR.value = dpr; nodeMat.uniforms.uPR.value = dpr;
     const vh = 2 * Math.tan((camera.fov / 2) * DEG) * camera.position.z, vw = vh * camera.aspect;
@@ -514,7 +532,7 @@ export function initWorld(canvas, { reach, labels, hud, finale, reduce, onReady 
     if (finale && !reduce) {
       const fr = finale.getBoundingClientRect();
       const fk = clamp((vh - fr.top) / (vh * 0.7));
-      if (fk > 0) return { m: 0, op: fk, arcT: 0, lift: 0, fin: true, finY: (0.5 - fr.bottom / vh) * L.vh };
+      if (fk > 0) return { m: 0, op: fk, arcT: 0, lift: 0, fin: true, finY: (0.5 - fr.bottom / L.h) * L.vh };
     }
     return { m, op, arcT, lift, fin: false, finY: 0 };
   }
@@ -551,7 +569,13 @@ export function initWorld(canvas, { reach, labels, hud, finale, reduce, onReady 
     // core
     const collapse = smooth(clamp(morph / 0.55));
     const cScale = finMode ? L.finScale : L.coreScale;
-    if (finMode) corePos.set(0, tg.finY, 0); else corePos.copy(L.core);
+    if (finMode) corePos.set(0, tg.finY, 0);
+    else {
+      corePos.copy(L.core);
+      // On a phone the core sits above the headline, so it leaves with the
+      // headline. Pinned in place, the words slid straight across it.
+      if (L.mobile) corePos.y += Math.min(window.scrollY * L.perPx, L.vh * 0.9);
+    }
     const cs = cScale * (1 - collapse * 0.97);
     core.position.set(corePos.x + tiltV.x * 0.12, corePos.y + tiltV.y * (finMode ? 0.03 : 0.1), 0);
     core.scale.setScalar(Math.max(cs, 0.0001));
@@ -569,7 +593,7 @@ export function initWorld(canvas, { reach, labels, hud, finale, reduce, onReady 
     dustMat.opacity = 0.55 * (1 - smooth(clamp(morph)) * 0.7) * opacity;
     if (hud) {
       tmp.copy(core.position).project(camera);
-      const hx = ((tmp.x + 1) / 2) * window.innerWidth, hy = ((1 - tmp.y) / 2) * window.innerHeight;
+      const hx = ((tmp.x + 1) / 2) * L.w, hy = ((1 - tmp.y) / 2) * L.h;
       hud.style.transform = `translate(${hx.toFixed(1)}px, ${hy.toFixed(1)}px)`;
       hud.style.setProperty('--r', `${(cs / L.perPx).toFixed(1)}px`);
       hud.style.opacity = finMode ? '0' : (1 - smooth(clamp(morph / 0.25))).toFixed(3);
@@ -613,9 +637,11 @@ export function initWorld(canvas, { reach, labels, hud, finale, reduce, onReady 
 
     // labels: the focused country first, then front facing ones; a label
     // that would overlap one already placed waits until there is room
-    const w = window.innerWidth, h = window.innerHeight;
+    // nothing to place while the globe is still forming or has faded out
+    const w = L.w, h = L.h;
     const cand = [];
-    labelEls.forEach((el, i) => {
+    const showLabels = labelsLive || settled * opacity > 0.004;
+    if (showLabels) labelEls.forEach((el, i) => {
       tmp.copy(markerPos[i]).applyMatrix4(globe.matrixWorld);
       nrm.copy(tmp).sub(globe.position).normalize();
       toCam.copy(camera.position).sub(tmp).normalize();
@@ -640,8 +666,11 @@ export function initWorld(canvas, { reach, labels, hud, finale, reduce, onReady 
       c.el.classList.toggle('on', focus === c.i);
     }
 
+    labelsLive = showLabels && labelO.some((o) => o > 0.004);
+
     bloom.strength = 0.95 - settled * 0.3;
-    composer.render(dt);
+    if (glow) composer.render(dt); else renderer.render(scene, camera);
+    gov.tick(dt * 1000);
   }
 
   /* ---------- go ---------- */

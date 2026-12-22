@@ -203,7 +203,7 @@ main, .footer { position: relative; z-index: 1; }
 @media (max-width: 899px) {
   .hero { padding-top: max(340px, 42svh); justify-content: flex-start; }
   .hero-eyebrow .sep { display: none; }
-  .hero::after { background: linear-gradient(180deg, rgba(11,10,8,0) 38%, rgba(11,10,8,.78) 52%); }
+  .hero::after { background: linear-gradient(180deg, rgba(11,10,8,0) 38%, rgba(11,10,8,.78) 52%, rgba(11,10,8,.78) 84%, rgba(11,10,8,0) 100%); }
   .hero-inner { flex: none; }
 }
 @media (max-width: 640px) { .hero-foot .scroll-hint { display: none; } }
@@ -845,6 +845,33 @@ main, .footer { position: relative; z-index: 1; }
 .scan dt { font-size: 10.5px; color: var(--accent-2); margin-bottom: 10px; }
 .scan dd { margin: 0; font-size: 15px; line-height: 1.5; color: var(--text); }
 .scan > div:last-child dd { color: var(--paper); }
+/* One measured result per case study, and a real capture of the product. */
+.scan:has(+ .result) { margin-bottom: 14px; }
+.result { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 6px 18px; align-items: baseline; margin: 0 0 26px; padding: 14px 18px 15px; border-radius: 14px; background: linear-gradient(90deg, rgba(255,77,0,.11), rgba(255,77,0,.02)); box-shadow: inset 0 0 0 1px rgba(255,77,0,.26); }
+.result .mono { font-size: 10.5px; color: var(--accent-2); white-space: nowrap; }
+.result span:last-child { font-size: 15px; line-height: 1.5; color: var(--text); }
+.result b { color: var(--paper); font-weight: 600; }
+.shot { margin: 0 0 28px; border-radius: 14px; overflow: hidden; background: var(--bg-2); box-shadow: inset 0 0 0 1px var(--line); }
+.shot-bar { display: flex; align-items: center; gap: 7px; padding: 10px 14px; font-size: 10.5px; border-bottom: 1px solid var(--line); }
+.shot-bar i { width: 8px; height: 8px; border-radius: 50%; background: rgba(243,238,228,.16); }
+.shot-bar span { margin-left: 8px; }
+.shot-bar em { margin-left: auto; font-style: normal; opacity: .55; white-space: nowrap; }
+.shot-bar em::before { content: 'Tap'; }
+@media (hover: hover) { .shot-bar em::before { content: 'Click'; } }
+.shot-video { cursor: zoom-in; }
+.shot-zoom { position: fixed; inset: 0; z-index: 10000; overflow: hidden; display: grid; place-items: center; background: rgba(8,7,6,.95); touch-action: none; overscroll-behavior: contain; cursor: zoom-out; animation: shot-zoom-in .18s ease-out; }
+.shot-zoom video { display: block; width: auto; height: auto; max-width: calc(100vw - 28px); max-height: calc(100vh - 28px); max-height: calc(100dvh - 28px); border-radius: 10px; background: #0b0a08; box-shadow: 0 30px 80px rgba(0,0,0,.6); cursor: auto; }
+.shot-zoom-close { position: absolute; top: max(12px, env(safe-area-inset-top)); right: 14px; padding: 9px 14px; border: 0; border-radius: 999px; font-size: 10.5px; color: var(--paper); background: rgba(30,27,23,.92); box-shadow: inset 0 0 0 1px rgba(243,238,228,.24); cursor: pointer; }
+@media (orientation: portrait) and (max-width: 700px) {
+  .shot-zoom.wide video { position: absolute; top: 50%; left: 50%; width: auto; height: calc(100vw - 28px); max-height: none; max-width: calc(100vh - 28px); max-width: calc(100dvh - 28px); transform: translate(-50%, -50%) rotate(90deg); }
+}
+@keyframes shot-zoom-in { from { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .shot-zoom { animation: none; } }
+.shot img, .shot video { display: block; width: 100%; height: auto; background: #0b0a08; }
+.shot figcaption { padding: 11px 14px 13px; font-size: 12.5px; line-height: 1.5; color: var(--muted); border-top: 1px solid var(--line); }
+@media (max-width: 700px) {
+  .result { grid-template-columns: 1fr; padding: 13px 15px 14px; }
+}
 .case-more { margin-bottom: 30px; }
 .case-more > summary { list-style: none; cursor: pointer; display: inline-flex; align-items: center; gap: 12px; padding: 12px 16px; border-radius: 999px; font: 500 11.5px/1 var(--mono); letter-spacing: .1em; text-transform: uppercase; color: var(--muted); box-shadow: inset 0 0 0 1px var(--line-2); transition: color .3s, box-shadow .3s; }
 .case-more > summary::-webkit-details-marker { display: none; }
@@ -991,4 +1018,32 @@ main, .footer { position: relative; z-index: 1; }
 }
 @media (prefers-reduced-motion: reduce) {
   .client:hover, .check-grid a:hover { transform: none; }
+}
+
+/* ==========================================================
+   Phones and tablets
+   A blur over the 3D, or a film grain that never sits still, is
+   drawn again on every frame the scene behind it moves. A laptop
+   shrugs that off. A phone does not, so here the page keeps the
+   look and drops the cost.
+   ========================================================== */
+@media (hover: none) and (pointer: coarse), (max-width: 700px) {
+  .grain { display: none; }
+  .nav.scrolled { background: rgba(11,10,8,.98); backdrop-filter: none; -webkit-backdrop-filter: none; }
+  /* blocks arrive sooner and travel less, so a fast flick never outruns them */
+  .reveal { transform: translateY(14px); transition-duration: .55s, .6s; }
+  .hud-tag, .stat, .next li, .sky-zoom button { backdrop-filter: none; -webkit-backdrop-filter: none; }
+  .hud-tag { background: rgba(11,10,8,.8); }
+  .sky-zoom button { background: rgba(11,10,8,.9); }
+  .next li { background: rgba(11,10,8,.84); }
+  .proof-grid { background: rgba(11,10,8,.5); }
+  .stat, .stat:first-child, .stat:nth-child(3) { background: none; }
+  /* nothing tilts without a mouse, so these stay flat and cheap to draw */
+  .cards, .cert-grid { perspective: none; }
+  .card, .cert, .case-side { transform: none; transform-style: flat; }
+  /* a mask over a 3D ring is redrawn whole on every turn; two soft edges do the same job */
+  .ring-stage { mask-image: none; -webkit-mask-image: none; }
+  .ring-stage::before, .ring-stage::after { content: ""; position: absolute; top: 0; bottom: 0; width: 13%; z-index: 3; pointer-events: none; }
+  .ring-stage::before { left: 0; background: linear-gradient(90deg, var(--bg), rgba(11,10,8,0)); }
+  .ring-stage::after { right: 0; background: linear-gradient(270deg, var(--bg), rgba(11,10,8,0)); }
 }

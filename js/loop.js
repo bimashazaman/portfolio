@@ -7,6 +7,7 @@
 // and reports which station was picked.
 
 import * as THREE from 'three';
+import { governor } from './device.js?v=21';
 
 THREE.ColorManagement.enabled = false;
 
@@ -175,10 +176,17 @@ export function initLoop(canvas, { stage, labels, loops, reduce, onPick }) {
     dist = Math.max(span / (2 * t * camera.aspect), 1.9 / t);
     slack = Math.max(0, (full - 2 * dist * t * camera.aspect) / 2);
   }
+  let quality = 0, sized = '';
+  const gov = governor('agent diagram', (level) => { quality = level; resize(); });
   function resize() {
     const r = canvas.getBoundingClientRect();
+    const dpr = Math.min(window.devicePixelRatio || 1, [2, 1.5, 1][quality]);
+    // a phone fires resize each time its address bar moves, with nothing here changed
+    const key = `${r.width}x${r.height}@${dpr}`;
+    if (key === sized) return;
+    sized = key;
     w = Math.max(1, r.width); h = Math.max(1, r.height); small = w < 560;
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    renderer.setPixelRatio(dpr);
     renderer.setSize(w, h, false);
     camera.aspect = w / h;
     camera.updateProjectionMatrix();
@@ -298,12 +306,13 @@ export function initLoop(canvas, { stage, labels, loops, reduce, onPick }) {
     tr.pulses.material.opacity = 0.85 * tr.appear;
 
     renderer.render(scene, camera);
+    gov.tick(dt * 1000);
   }
 
   const clock = new THREE.Clock();
   function tick() {
     requestAnimationFrame(tick);
-    if (!running || document.hidden) { clock.getDelta(); return; }
+    if (!running || document.hidden) { clock.getDelta(); gov.rest(); return; }
     render(Math.min(clock.getDelta(), 0.05));
   }
   resize();

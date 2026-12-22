@@ -5,6 +5,7 @@
 // pinch, and pick a year to fly to it.
 
 import * as THREE from 'three';
+import { governor } from './device.js?v=21';
 
 const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
@@ -209,10 +210,12 @@ export function initSkyline(canvas, tip, { data: gh, reduce, toolbar, zoomIn, zo
       goal.dist = fitYear * zoomK;
     }
   }
+  let quality = 0;
+  const gov = governor('skyline', (level) => { quality = level; layout(); });
   function layout() {
     const w = wrap.clientWidth, h = wrap.clientHeight;
     if (!w || !h) return;
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, [2, 1.5, 1][quality]));
     renderer.setSize(w, h, false);
     camera.aspect = w / h; camera.updateProjectionMatrix();
     const wasNarrow = narrow;
@@ -322,7 +325,7 @@ export function initSkyline(canvas, tip, { data: gh, reduce, toolbar, zoomIn, zo
 
   function frame(now) {
     requestAnimationFrame(frame);
-    if (!visible) return;
+    if (!visible) { gov.rest(); return; }
     const dt = Math.min((now - last) / 1000, 0.05); last = now;
     if (!reduce && grow < 2) { if (!t0) t0 = now; grow = Math.min(2, (now - t0) / 1700); }
     mat.uniforms.uGrow.value = grow;
@@ -341,17 +344,32 @@ export function initSkyline(canvas, tip, { data: gh, reduce, toolbar, zoomIn, zo
     rig.target.lerp(goal.target, k);
     place(rig);
     renderer.render(scene, camera);
+    gov.tick(dt * 1000);
 
+    // Six years of month names are 72 labels and only one year's are ever
+    // shown. A label is moved only while it can be seen, or is still fading,
+    // and a style is written only when it changes. Touching all of them on
+    // every frame cost a phone more than drawing the city did.
     const w = wrap.clientWidth, h = wrap.clientHeight;
     const ready = grow > 1.2;
-    labels.forEach(({ el, pos, year }) => {
-      v.copy(pos).project(camera);
-      const off = v.z > 1 || Math.abs(v.x) > 1.05 || Math.abs(v.y) > 1.05;
-      el.style.transform = `translate(${(((v.x + 1) / 2) * w).toFixed(1)}px, ${(((1 - v.y) / 2) * h).toFixed(1)}px) translate(-50%, -50%)`;
-      let o = ready && !off ? 1 : 0;
-      if (year >= 0) o *= focus === year ? 1 : 0; // month labels only for the year in focus
-      if (year === -2) el.classList.toggle('dim', focus >= 0 && !el.innerHTML.includes(`>${YEARS[focus].year}<`));
-      el.style.opacity = o;
+    labels.forEach((lab) => {
+      const { el, pos, year } = lab;
+      const want = ready && (year < 0 || year === focus);   // month labels only for the year in focus
+      let o = 0;
+      if (want || lab.fade > 0) {
+        v.copy(pos).project(camera);
+        const off = v.z > 1 || Math.abs(v.x) > 1.05 || Math.abs(v.y) > 1.05;
+        // a year's name stays inside the frame on a narrow screen
+        const lx = year === -2 ? Math.max(((v.x + 1) / 2) * w, 36) : ((v.x + 1) / 2) * w;
+        el.style.transform = `translate(${lx.toFixed(1)}px, ${(((1 - v.y) / 2) * h).toFixed(1)}px) translate(-50%, -50%)`;
+        o = want && !off ? 1 : 0;
+        if (lab.fade > 0) lab.fade--;
+      }
+      if (year === -2 && lab.seen !== focus) {
+        lab.seen = focus;
+        el.classList.toggle('dim', focus >= 0 && !el.innerHTML.includes(`>${YEARS[focus].year}<`));
+      }
+      if (o !== lab.o) { if (o === 0) lab.fade = 55; lab.o = o; el.style.opacity = o; }
     });
   }
   requestAnimationFrame(frame);

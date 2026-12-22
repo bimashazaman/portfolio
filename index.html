@@ -23,11 +23,12 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,400;0,9..144,500;1,9..144,300;1,9..144,400&family=IBM+Plex+Mono:wght@400;500&family=Schibsted+Grotesk:wght@400;500;600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css?v=15">
+  <link rel="stylesheet" href="css/style.css?v=21">
+  <link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js" crossorigin>
   <script type="importmap">
     {
       "imports": {
-        "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+        "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js",
         "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/",
         "topojson-client": "https://cdn.jsdelivr.net/npm/topojson-client@3.1.0/+esm"
       }
@@ -359,6 +360,12 @@
               <div><dt class="mono">What I built</dt><dd>Payments across Stripe Connect, PayPal and Braintree with automatic recovery, race safe orders, a session credit ledger, booking, and multi coach portals.</dd></div>
               <div><dt class="mono">The proof</dt><dd>It stayed live and taking payments the whole time, and any order can now be traced and repaired from an admin console.</dd></div>
             </dl>
+            <p class="result"><span class="mono">Measured</span><span>A client who books ten weekly sessions now gets <b>one summary and one payment request</b>, where they used to get an email for every session.</span></p>
+            <figure class="shot">
+              <div class="shot-bar mono" aria-hidden="true"><i></i><i></i><i></i><span>app.lifecoachhub.com</span><em> to enlarge</em></div>
+              <video class="shot-video" muted loop playsinline preload="none" poster="img/work/lifecoachhub.webp?v=21" width="1384" height="868" aria-label="Life Coach Hub, signed in as a coach. A weekly call is booked for a test client and set to repeat until March, then the sessions list and the calendar show all ten sessions"><source src="img/work/lifecoachhub.mp4?v=21" type="video/mp4"></video>
+              <figcaption>My own test workspace, December 2026. I book one weekly call and set it to repeat until 2 March. Life Coach Hub creates all ten sessions in one go, and the list and the calendar then show them every Tuesday. A run like this is what the result above is about. The client in the booking is my own test account, so no real coach or client appears. Pauses between clicks are cut. 14 seconds, no sound.</figcaption>
+            </figure>
             <details class="case-more">
               <summary><span class="cm-open">Read the full story</span><span class="cm-close">Hide the full story</span><i aria-hidden="true"></i></summary>
               <div class="cm-body">
@@ -579,6 +586,12 @@
               <div><dt class="mono">What I built</dt><dd>A desktop AI editor on Code OSS, with an agent that finds the files, writes the change, runs your tests and shows you a diff to approve.</dd></div>
               <div><dt class="mono">The proof</dt><dd>The right file lands in its top twelve 76% of the time, up from 65%, on 160 real merged pull requests.</dd></div>
             </dl>
+            <p class="result"><span class="mono">Measured</span><span>On a repository of 18,690 files, the agent now lists the whole project in <b>0.2 seconds</b>, where it took 64.</span></p>
+            <figure class="shot">
+              <div class="shot-bar mono" aria-hidden="true"><i></i><i></i><i></i><span>Bizam AI 0.2.18</span><em> to enlarge</em></div>
+              <video class="shot-video" muted loop playsinline preload="none" poster="img/work/bizam-ai.webp?v=21" width="1440" height="950" data-small="img/work/bizam-ai-m.mp4?v=21" data-small-poster="img/work/bizam-ai-m.webp?v=21" data-small-size="620x1240" aria-label="The Bizam AI desktop editor. A request is typed into the agent panel, the agent reads eight files, proposes a change to one file as a diff, and waits for it to be kept or reverted"><source src="img/work/bizam-ai.mp4?v=21" type="video/mp4"></video>
+              <figcaption>One take on my Mac at real speed, December 2026. I ask for a small change to this site's own code. The agent reads eight files, proposes a change of four lines added and one removed about 15 seconds later, and waits for my yes. This folder has no tests, and the agent says so. The run cost 17 cents. 26 seconds, no sound.</figcaption>
+            </figure>
             <details class="case-more">
               <summary><span class="cm-open">Read the full story</span><span class="cm-close">Hide the full story</span><i aria-hidden="true"></i></summary>
               <div class="cm-body">
@@ -614,6 +627,7 @@
               <div><dt class="mono">What I built</dt><dd>A nightly harness that hands models 60 frozen bug fixes, runs the project's own tests and records what every attempt cost.</dd></div>
               <div><dt class="mono">The proof</dt><dd>The model it picked fixes 17 to 21 of 60 a night, against 5.7 for the one before, for about $2 a night.</dd></div>
             </dl>
+            <p class="result"><span class="mono">Measured</span><span>Showing the model each failing test's own error message doubled how often a retry fixed the bug, from <b>3.3% to 6.7%</b> of failed attempts, on 150 so far.</span></p>
             <details class="case-more">
               <summary><span class="cm-open">Read the full story</span><span class="cm-close">Hide the full story</span><i aria-hidden="true"></i></summary>
               <div class="cm-body">
@@ -648,6 +662,7 @@
               <div><dt class="mono">What I built</dt><dd>A weekday agent that runs the tests, boots the app, drafts fixes as pull requests and sends a briefing.</dd></div>
               <div><dt class="mono">The proof</dt><dd>It can open 3 pull requests and touch 10 tickets a run at most, and a person reviews every change.</dd></div>
             </dl>
+            <p class="result"><span class="mono">On record</span><span>Its sweeps have logged <b>13 findings</b>, and six of them were fixed through two reviewed pull requests.</span></p>
             <details class="case-more">
               <summary><span class="cm-open">Read the full story</span><span class="cm-close">Hide the full story</span><i aria-hidden="true"></i></summary>
               <div class="cm-body">
@@ -682,6 +697,12 @@
               <div><dt class="mono">What I built</dt><dd>A React and TypeScript front end, a Node API in 49 modules, Stripe wallets and escrow, WebRTC calls, mobile apps and two desktop apps.</dd></div>
               <div><dt class="mono">The proof</dt><dd>It's live at bizam.net, and every change is tested on a develop branch before it reaches production.</dd></div>
             </dl>
+            <p class="result"><span class="mono">Measured</span><span>Under a load test of 100 simultaneous connections, the jobs board went from 36 pages a second to <b>1,316</b>.</span></p>
+            <figure class="shot">
+              <div class="shot-bar mono" aria-hidden="true"><i></i><i></i><i></i><span>bizam.net/build</span><em> to enlarge</em></div>
+              <video class="shot-video" muted loop playsinline preload="none" poster="img/work/bizam.webp?v=21" width="1382" height="868" aria-label="Bizam Build, signed in. One sentence describing a booking page for a yoga studio is typed. The agent asks three quick questions, drafts a plan, and builds the page. A test reservation in the running preview then lowers the open spots from 20 to 19"><source src="img/work/bizam.mp4?v=21" type="video/mp4"></video>
+              <figcaption>Bizam Build in my own account, December 2026. I type one sentence and answer three quick questions, and the agent drafts a plan that lists how we will know it works. Once I approve, it writes the page in 19 seconds by its own timer. Then I reserve a spot in the running preview with a made up name, and the open spots drop from 20 to 19. Pauses between steps are cut. 21 seconds, no sound.</figcaption>
+            </figure>
             <details class="case-more">
               <summary><span class="cm-open">Read the full story</span><span class="cm-close">Hide the full story</span><i aria-hidden="true"></i></summary>
               <div class="cm-body">
@@ -1357,6 +1378,6 @@
     </div>
   </footer>
 
-  <script type="module" src="js/main.js?v=15"></script>
+  <script type="module" src="js/main.js?v=21"></script>
 </body>
 </html>

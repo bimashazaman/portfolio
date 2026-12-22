@@ -2,9 +2,10 @@
 // data.js, then handles reveals, nav, counters, word lighting, the review
 // ring, certificate filters, magnetic buttons, tilt and the WebGL scenes.
 
-import { COUNTRIES, REVIEWS, CERTS, CERT_GROUPS, STACK_GROUPS, STACK_TECH, STACK_PROJECTS, LOOPS, YEAR_WORK } from './data.js?v=15';
-import { esc, countriesHTML, reviewsHTML, sortCerts, certsHTML, loopCardHTML } from './templates.js?v=15';
-import { ghView } from './github-view.js?v=15';
+import { lite } from './device.js?v=21';   // first, so the page knows early whether this is a phone
+import { COUNTRIES, REVIEWS, CERTS, CERT_GROUPS, STACK_GROUPS, STACK_TECH, STACK_PROJECTS, LOOPS, YEAR_WORK } from './data.js?v=21';
+import { esc, countriesHTML, reviewsHTML, sortCerts, certsHTML, loopCardHTML } from './templates.js?v=21';
+import { ghView } from './github-view.js?v=21';
 
 const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 const finePointer = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
@@ -108,11 +109,14 @@ const revealIO = new IntersectionObserver((entries) => {
     const el = e.target;
     const sibs = $$(':scope > .reveal', el.parentElement);
     const i = Math.max(0, sibs.indexOf(el));
-    el.style.setProperty('--d', `${Math.min(i, 6) * 0.07}s`);
+    el.style.setProperty('--d', `${lite ? Math.min(i, 3) * 0.04 : Math.min(i, 6) * 0.07}s`);
     el.classList.add('in');
     revealIO.unobserve(el);
   });
-}, { rootMargin: '0px 0px -8% 0px', threshold: 0.08 });
+  // A thumb flicks a page far faster than a wheel scrolls it. Waiting for a
+  // block to be well inside the screen left a phone looking at empty space,
+  // so there each block starts arriving just before it comes into view.
+}, lite ? { rootMargin: '0px 0px 12% 0px', threshold: 0 } : { rootMargin: '0px 0px -8% 0px', threshold: 0.08 });
 $$('.reveal').forEach((el) => revealIO.observe(el));
 
 /* ---------- live GitHub numbers ---------- */
@@ -478,7 +482,7 @@ const stackMap = (() => {
 
 /* ---------- WebGL scenes ---------- */
 if (webgl) {
-  import('./world.js?v=15')
+  import('./world.js?v=21')
     .then(({ initWorld }) => {
       const world = initWorld($('#world'), { reach: $('#reach'), labels: $('#gLabels'), hud: $('#hud'), finale: $('#contact'), reduce });
       $$('#countries li').forEach((li) => {
@@ -498,7 +502,7 @@ if (webgl) {
   const pipeIO = new IntersectionObserver((entries) => {
     if (!entries.some((e) => e.isIntersecting)) return;
     pipeIO.disconnect();
-    import('./pipeline.js?v=15')
+    import('./pipeline.js?v=21')
       .then(({ initPipeline }) => initPipeline(pipeCanvas, { labels: $('#pipeLabels'), getStage: () => pipeStage, reduce, still: pipeStill }))
       .catch((err) => { console.warn('Pipeline scene unavailable:', err); });
   }, { rootMargin: '600px 0px' });
@@ -509,7 +513,7 @@ if (webgl) {
     const loopIO = new IntersectionObserver((entries) => {
       if (!entries.some((e) => e.isIntersecting)) return;
       loopIO.disconnect();
-      import('./loop.js?v=15')
+      import('./loop.js?v=21')
         .then(({ initLoop }) => loopUI.attach(initLoop($('#loopCanvas'), { stage: loopStage, labels: $('#loopLabels'), loops: LOOPS, reduce, onPick: loopUI.pick })))
         .catch((err) => console.warn('Agent diagram unavailable:', err));
     }, { rootMargin: '500px 0px' });
@@ -520,7 +524,7 @@ if (webgl) {
   const stackIO = new IntersectionObserver((entries) => {
     if (!entries.some((e) => e.isIntersecting)) return;
     stackIO.disconnect();
-    import('./stack.js?v=15')
+    import('./stack.js?v=21')
       .then(({ initStack }) => stackMap.attach(initStack($('#stackCanvas'), { stage: stackStage, labels: $('#stackLabels'), groups: STACK_GROUPS, tech: STACK_TECH, projects: STACK_PROJECTS, reduce, onPick: stackMap.pick })))
       .catch((err) => console.warn('Stack map unavailable:', err));
   }, { rootMargin: '500px 0px' });
@@ -531,10 +535,76 @@ if (webgl) {
     const io = new IntersectionObserver((entries) => {
       if (!entries.some((e) => e.isIntersecting)) return;
       io.disconnect();
-      import('./skyline.js?v=15')
+      import('./skyline.js?v=21')
         .then(({ initSkyline }) => ghData.then((data) => initSkyline(skyCanvas, $('#skyTip'), { data, reduce, toolbar: $('#skyYears'), zoomIn: $('#skyIn'), zoomOut: $('#skyOut'), reset: $('#skyReset'), work: YEAR_WORK, caption: $('#skyCap') })))
         .catch((err) => console.warn('Skyline unavailable:', err));
     }, { rootMargin: '400px 0px' });
     io.observe(skyCanvas);
   }
 }
+
+// Product recordings fetch and play only while they are on screen. With
+// reduced motion they wait behind their own play button instead. A click or
+// tap opens one in a larger player over the page, with the browser's own
+// controls, so the small text can be read.
+const enlarge = (video) => {
+  const layer = document.createElement('div');
+  layer.className = 'shot-zoom';
+  layer.setAttribute('role', 'dialog');
+  layer.setAttribute('aria-label', 'Recording, enlarged');
+  const big = document.createElement('video');
+  const at = video.currentTime;
+  big.muted = true;
+  big.loop = true;
+  big.playsInline = true;
+  big.controls = true;
+  big.autoplay = true;
+  big.setAttribute('aria-label', video.getAttribute('aria-label') || '');
+  big.addEventListener('loadedmetadata', () => { big.currentTime = at; }, { once: true });
+  big.src = video.currentSrc || video.querySelector('source').src;
+  // A wide recording on an upright phone is turned on its side, so it can use
+  // the long edge of the screen. Its controls would be sideways too, so a tap
+  // anywhere closes it instead.
+  const wide = (video.videoWidth || video.width) > (video.videoHeight || video.height);
+  if (wide && window.matchMedia('(orientation: portrait) and (max-width: 700px)').matches) {
+    layer.classList.add('wide');
+    big.controls = false;
+  }
+  const close = document.createElement('button');
+  close.type = 'button';
+  close.className = 'shot-zoom-close mono';
+  close.textContent = 'Close';
+  layer.append(big, close);
+  const onKey = (e) => { if (e.key === 'Escape') done(); };
+  function done() {
+    document.removeEventListener('keydown', onKey);
+    layer.remove();
+    video.play().catch(() => {});
+  }
+  layer.addEventListener('click', (e) => { if (e.target !== big || !big.controls) done(); });
+  layer.addEventListener('wheel', (e) => e.preventDefault(), { passive: false });
+  document.addEventListener('keydown', onKey);
+  video.pause();
+  document.body.append(layer);
+  close.focus();
+};
+
+document.querySelectorAll('.shot-video').forEach((video) => {
+  // A narrow screen gets the cut made for it where there is one: the editor's
+  // agent panel alone, at a size a phone can read.
+  if (video.dataset.small && window.matchMedia('(max-width: 700px)').matches) {
+    const [w, h] = video.dataset.smallSize.split('x').map(Number);
+    video.width = w;
+    video.height = h;
+    video.poster = video.dataset.smallPoster;
+    video.querySelector('source').src = video.dataset.small;
+    video.load();
+  }
+  if (reduce) { video.controls = true; return; }
+  let manual = false;
+  new IntersectionObserver(([entry]) => {
+    if (entry.isIntersecting) video.play().catch(() => { manual = true; video.controls = true; });
+    else video.pause();
+  }, { threshold: 0.35 }).observe(video);
+  video.addEventListener('click', () => { if (!manual) enlarge(video); });
+});

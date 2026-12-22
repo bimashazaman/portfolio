@@ -6,6 +6,7 @@
 // The page owns the selection, this file only draws it and reports picks.
 
 import * as THREE from 'three';
+import { governor } from './device.js?v=21';
 
 THREE.ColorManagement.enabled = false;
 
@@ -143,12 +144,17 @@ export function initStack(canvas, { stage, labels, groups, tech, projects, reduc
   };
 
   /* ---------- size ---------- */
-  let w = 1, h = 1, small = false;
+  let w = 1, h = 1, small = false, quality = 0, sized = '';
+  const gov = governor('stack map', (level) => { quality = level; resize(); });
   function resize() {
     const r = canvas.getBoundingClientRect();
+    const dpr = Math.min(window.devicePixelRatio || 1, [2, 1.5, 1][quality]);
+    // a phone fires resize each time its address bar moves, with nothing here changed
+    const key = `${r.width}x${r.height}@${dpr}`;
+    if (key === sized) return;
+    sized = key;
     w = Math.max(1, r.width); h = Math.max(1, r.height); small = w < 520;
     labels.classList.toggle('tight', w < 580);
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
     renderer.setPixelRatio(dpr); renderer.setSize(w, h, false);
     nodeMat.uniforms.uPR.value = dpr * clamp(w / 640, 0.72, 1.1);
     camera.aspect = w / h;
@@ -210,6 +216,7 @@ export function initStack(canvas, { stage, labels, groups, tech, projects, reduc
   /* ---------- one frame ---------- */
   const v = new THREE.Vector3(), cam = new THREE.Vector3();
   let time = 0, running = true;
+  const shown = new Uint8Array(N), mark = new Int8Array(N).fill(-1);
   function render(dt) {
     if (!reduce) time += dt;
     if (face !== null) {
@@ -279,18 +286,23 @@ export function initStack(canvas, { stage, labels, groups, tech, projects, reduc
       if (free && !(any && lit[i] > 0.5)) for (const p of placed) if (box.l < p.r + 5 && box.r > p.l - 5 && box.t < p.b + 3 && box.b > p.t - 3) { free = false; break; }
       if (free) placed.push(box);
       lo[i] += ((free ? c.vis : 0) - lo[i]) * (reduce ? 1 : 1 - Math.exp(-dt * 10));
-      el.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px) translateY(-50%)`;
-      el.style.opacity = lo[i].toFixed(3);
-      el.classList.toggle('on', lit[i] > 0.5);
-      el.classList.toggle('top', lit[i] > 1.5);
+      // A label nobody can see stays where it is, and a class is set only
+      // when it changes: moving all 42 on every frame is slow on a phone.
+      const seen = lo[i] > 0.004;
+      if (seen) el.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px) translateY(-50%)`;
+      if (seen || shown[i]) el.style.opacity = seen ? lo[i].toFixed(3) : '0';
+      shown[i] = seen ? 1 : 0;
+      const state = lit[i] > 1.5 ? 2 : lit[i] > 0.5 ? 1 : 0;
+      if (state !== mark[i]) { mark[i] = state; el.classList.toggle('on', state > 0); el.classList.toggle('top', state > 1); }
     }
     renderer.render(scene, camera);
+    gov.tick(dt * 1000);
   }
 
   const clock = new THREE.Clock();
   function tick() {
     requestAnimationFrame(tick);
-    if (!running || document.hidden) { clock.getDelta(); return; }
+    if (!running || document.hidden) { clock.getDelta(); gov.rest(); return; }
     render(Math.min(clock.getDelta(), 0.05));
   }
   resize();

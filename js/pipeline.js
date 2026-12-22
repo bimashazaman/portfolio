@@ -10,6 +10,7 @@ import * as THREE from 'three';
 import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
+import { lite, governor } from './device.js?v=21';
 
 THREE.ColorManagement.enabled = false;
 
@@ -115,7 +116,7 @@ export function initPipeline(canvas, { labels, getStage, reduce, still }) {
   scene.fog = new THREE.Fog(BG, 9, 30);
   const camera = new THREE.PerspectiveCamera(38, 1, 0.1, 80);
 
-  const rt = new THREE.WebGLRenderTarget(1, 1, { type: THREE.HalfFloatType, samples: 4 });
+  const rt = new THREE.WebGLRenderTarget(1, 1, { type: THREE.HalfFloatType, samples: lite ? 2 : 4 });
   const composer = new EffectComposer(renderer, rt);
   composer.addPass(new RenderPass(scene, camera));
   const bloom = new UnrealBloomPass(new THREE.Vector2(256, 256), 0.8, 0.6, 0.2);
@@ -202,12 +203,20 @@ export function initPipeline(canvas, { labels, getStage, reduce, still }) {
 
   /* ---------- size ---------- */
   let w = 1, h = 1, mobile = false;
+  // If frames run long the scene gives up pixels first, then the glow.
+  let quality = 0, glow = true, sized = '';
+  const gov = governor('pipeline', (level) => { quality = level; if (level >= 2) glow = false; resize(); });
   function resize() {
     const r = canvas.getBoundingClientRect();
+    const dpr = Math.min(window.devicePixelRatio || 1, lite ? 1.25 : 1.5) * [1, 0.8, 0.72][quality];
+    // a phone fires resize each time its address bar moves, with nothing here changed
+    const key = `${r.width}x${r.height}@${dpr}`;
+    if (key === sized) return;
+    sized = key;
     w = Math.max(1, r.width); h = Math.max(1, r.height);
-    const dpr = Math.min(window.devicePixelRatio || 1, small ? 1.3 : 1.5);
     renderer.setPixelRatio(dpr); renderer.setSize(w, h, false);
     composer.setPixelRatio(dpr); composer.setSize(w, h);
+    if (lite) bloom.setSize(Math.round(w * dpr * 0.5), Math.round(h * dpr * 0.5));
     streamMat.uniforms.uPR.value = dpr * Math.min(1.15, Math.max(0.8, h / 820));
     camera.aspect = w / h;
     mobile = w < 900;
@@ -299,16 +308,17 @@ export function initPipeline(canvas, { labels, getStage, reduce, still }) {
     });
 
     bloom.strength = 0.8;
-    composer.render(dt);
+    if (glow) composer.render(dt); else renderer.render(scene, camera);
   }
 
   const clock = new THREE.Clock();
   function tick() {
     requestAnimationFrame(tick);
-    if (!running || document.hidden) { clock.getDelta(); return; }
+    if (!running || document.hidden) { clock.getDelta(); gov.rest(); return; }
     const dt = Math.min(clock.getDelta(), 0.05);
     time += dt;
     render(dt);
+    gov.tick(dt * 1000);
   }
 
   resize();

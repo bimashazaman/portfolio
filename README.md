@@ -24,6 +24,20 @@ There are five, each in its own file under `js/`, and each one loads only when i
 
 Visitors who ask their system for reduced motion get a still picture of the pipeline with the four steps laid out as a grid, and the stack map stops turning by itself.
 
+## Phones
+
+`js/device.js` decides once, at load, whether the visitor is on a phone, and every scene reads that answer. On a phone the scenes draw fewer pixels, the glow is worked out at half size, the film grain and the blurred glass panels are switched off, and page blocks start arriving just before they scroll into view so a fast flick never shows empty space.
+
+Each scene also times its own frames. If it runs slow for a while it first draws fewer pixels, and only if that is still not enough does it drop the glow. Nothing steps back up, so the picture never flickers between two qualities.
+
+To see how a device is coping, add `?stats` to the address. A small readout in the corner shows the frame rate, the worst frame, and the quality step each scene has settled on.
+
+## Product captures and measured results
+
+Each case study carries one line marked Measured or On record. Every one comes from a merged pull request, so check the pull request before changing a number.
+
+The captures live in `img/work/`: three short recordings, each with a poster picture, and each one loads and plays only while it is on screen. They are signed in, so the rule is about what is in the frame. The Life Coach Hub one stays in a test workspace and shows one real action: a weekly call booked for a test client until 2 March, then the list and the calendar with all ten sessions. The Bizam one shows one real run of Build: a sentence typed, three quick answers, the plan, the build, and a test reservation in the running preview. Both are cut from real frames with the pauses removed, and both skip the feed, messages, wallet and anything with another person in it. The editor one is a single take at real speed on a throwaway copy of this site, with the status bar cropped off, and it has a second cut for narrow screens that shows the agent panel alone so a phone can read it. A click or tap opens any of them in a larger player over the page. Before a new capture goes in, check every frame: no other person's name, photo, email or post, no balances, and nothing from a client's real customers.
+
 ## Content that readers without scripts can see
 
 Search engines, link previews and AI assistants often read a page without running its scripts. So the reviews, countries, certificates, agent diagram steps and the question and answer data for search are written straight into `index.html`, between pairs of comments such as `<!--pre:reviews-->` and `<!--/pre:reviews-->`. The same templates in `js/templates.js` build them in the browser, so the two can't drift apart.
@@ -38,4 +52,4 @@ The picture that shows when someone shares the link is `img/og.jpg`, 1200 by 630
 
 ## After changing any script or style
 
-Browsers and GitHub Pages hold on to files for a few minutes, so a visitor can end up with a new page and an old script. To prevent that, every local script and the stylesheet carry a version tag such as `?v=15`. When you change anything in `js/` or `css/`, raise that number everywhere it appears in `index.html`, `js/main.js` and `js/world.js`. A search and replace for the old tag does it in one go.
+Browsers and GitHub Pages hold on to files for a few minutes, so a visitor can end up with a new page and an old script. To prevent that, every local script and the stylesheet carry a version tag such as `?v=21`. When you change anything in `js/` or `css/`, raise that number everywhere it appears in `index.html`, `js/main.js` and `js/world.js`. A search and replace for the old tag does it in one go.
