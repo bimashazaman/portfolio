@@ -2,8 +2,8 @@
 // data.js, then handles reveals, nav, counters, word lighting, the review
 // ring, certificate filters, magnetic buttons, tilt and the WebGL scenes.
 
-import { COUNTRIES, REVIEWS, CERTS, CERT_GROUPS } from './data.js';
-import { ghView } from './github-view.js';
+import { COUNTRIES, REVIEWS, CERTS, CERT_GROUPS, STACK_GROUPS, STACK_TECH, STACK_PROJECTS } from './data.js?v=12';
+import { ghView } from './github-view.js?v=12';
 
 const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 const finePointer = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
@@ -141,6 +141,28 @@ if (statement) {
   words = $$('.w', statement);
 }
 
+/* ---------- method: which of the four steps the scroll is on ---------- */
+// The section is five screens tall with a pinned stage. Its scroll position
+// becomes a stage number from 0 to 4.4 that the text here and the 3D scene in
+// pipeline.js both read, so they can never drift apart.
+const pipe = $('#method');
+const pipeSteps = $$('.pipe-step', pipe), pipeRail = $('#pipeRail'), pipeRailItems = $$('#pipeRail li');
+const pipeStill = reduce || !webgl;
+let pipeStage = 0, pipeIdx = -1;
+if (pipeStill) pipe.classList.add('static');
+function pipeScroll(vh) {
+  if (pipeStill) return;
+  const r = pipe.getBoundingClientRect();
+  pipeStage = clamp(-r.top / Math.max(1, r.height - vh)) * 4.4;
+  const idx = Math.min(3, Math.floor(pipeStage + 0.001));
+  pipeRail.style.setProperty('--p', clamp((pipeStage + 0.5) / 4).toFixed(3));
+  if (idx === pipeIdx) return;
+  pipeIdx = idx;
+  pipeSteps.forEach((el, i) => el.classList.toggle('on', i === idx));
+  pipeRailItems.forEach((el, i) => el.classList.toggle('on', i <= idx));
+  pipe.classList.toggle('scored', idx >= 1);
+}
+
 /* ---------- nav state, progress bar, active section ---------- */
 const nav = $('#nav');
 const bar = $('.progress span');
@@ -161,6 +183,8 @@ function onScroll() {
     sections.forEach((s) => { const t = s.getBoundingClientRect().top; if (t < vh * 0.4 && t > best) { best = t; current = s; } });
     if (current && current.getBoundingClientRect().bottom < vh * 0.2) current = null;
     links.forEach((a) => a.classList.toggle('active', !!current && a.getAttribute('href') === `#${current.id}`));
+
+    pipeScroll(vh);
 
     if (words.length) {
       const r = statement.getBoundingClientRect();
@@ -206,6 +230,13 @@ function bindTilt(el, max = 6) {
 }
 $$('.tilt').forEach((el) => bindTilt(el, el.classList.contains('portrait') ? 5 : 6));
 $$('.cert').forEach((el) => bindTilt(el, 9));
+$$('.case-side').forEach((el) => bindTilt(el, 4));
+// a soft light that follows the pointer across each case study
+if (finePointer && !reduce) $$('.case').forEach((el) => el.addEventListener('pointermove', (e) => {
+  const r = el.getBoundingClientRect();
+  el.style.setProperty('--cx', `${(e.clientX - r.left).toFixed(0)}px`);
+  el.style.setProperty('--cy', `${(e.clientY - r.top).toFixed(0)}px`);
+}, { passive: true }));
 const portrait = $('.portrait');
 if (portrait && finePointer && !reduce) portrait.style.transition = 'transform .7s cubic-bezier(.16,1,.3,1), opacity 1s cubic-bezier(.16,1,.3,1)';
 
@@ -334,11 +365,89 @@ if (portrait && finePointer && !reduce) portrait.style.transition = 'transform .
   apply(false);
 })();
 
+/* ---------- stack map: the list, the card and what is picked ---------- */
+// The page owns the selection so it works with or without the 3D map. A key
+// is "tech:react" or "proj:bizam". Hovering previews, a click or tap pins.
+const stackMap = (() => {
+  const list = $('#stackList'), info = $('#stackInfo'), stageEl = $('#stackStage');
+  const techBy = Object.fromEntries(STACK_TECH.map((t) => [t.id, t]));
+  const projBy = Object.fromEntries(STACK_PROJECTS.map((p) => [p.id, p]));
+  const groupBy = Object.fromEntries(STACK_GROUPS.map((g) => [g.id, g.label]));
+  const pill = (key, name) => `<button type="button" class="sl-pill" data-key="${key}" aria-pressed="false">${esc(name)}</button>`;
+  list.innerHTML = STACK_GROUPS.map((g) => `
+    <div class="sl-row"><span class="mono sl-g">${esc(g.label)}</span><div class="sl-pills">${STACK_TECH.filter((t) => t.g === g.id).map((t) => pill(`tech:${t.id}`, t.name)).join('')}</div></div>`).join('')
+    + `<div class="sl-row proj"><span class="mono sl-g">Products</span><div class="sl-pills">${STACK_PROJECTS.map((p) => pill(`proj:${p.id}`, p.name)).join('')}</div></div>`;
+  const pills = $$('.sl-pill', list);
+
+  let pinned = null, preview = null, api = null, shown, shownPin;
+  const plural = (n, one, many) => `${n} ${n === 1 ? one : many}`;
+  function card(key) {
+    if (!key) return `<div><p class="mono">${STACK_TECH.length} tools · ${STACK_PROJECTS.length} products</p><h3>Pick anything.</h3></div>
+      <p class="si-idle">Each ring is one layer of the stack. A line joins a tool to every product that shipped with it, and the orange ones belong to whatever you pick.</p>`;
+    const [kind, id] = key.split(':');
+    if (kind === 'tech') {
+      const t = techBy[id];
+      return `<div><p class="mono">${esc(groupBy[t.g])}</p><h3>${esc(t.name)}</h3><p class="si-sub">Shipped in ${plural(t.in.length, 'product', 'products')}</p></div>
+        <ul>${t.in.map((pid) => `<li><span><b>${esc(projBy[pid].name)}</b><i>${esc(projBy[pid].what)}</i></span></li>`).join('')}</ul>`;
+    }
+    const p = projBy[id], used = STACK_TECH.filter((t) => t.in.includes(id));
+    return `<div><p class="mono">Product</p><h3>${esc(p.name)}</h3><p class="si-sub">${esc(p.what)}</p></div>
+      <p class="si-tags">${used.map((t) => esc(t.name)).join(' · ')}</p>`;
+  }
+  function near(key) {
+    if (!key) return new Set();
+    const [kind, id] = key.split(':');
+    return new Set(kind === 'tech' ? techBy[id].in.map((p) => `proj:${p}`) : STACK_TECH.filter((t) => t.in.includes(id)).map((t) => `tech:${t.id}`));
+  }
+  function draw(turn) {
+    const key = preview || pinned;
+    if (key === shown && pinned === shownPin) return;
+    shown = key; shownPin = pinned;
+    info.setAttribute('aria-live', touring ? 'off' : 'polite');
+    info.innerHTML = card(key);
+    const nb = near(key);
+    pills.forEach((b) => {
+      b.classList.toggle('on', b.dataset.key === key);
+      b.classList.toggle('near', nb.has(b.dataset.key));
+      b.setAttribute('aria-pressed', String(b.dataset.key === pinned));
+    });
+    if (api) api.show(key, turn);
+  }
+  // an idle tour, so the map shows what it does before anyone touches it
+  const TOUR = ['tech:claude', 'tech:stripe', 'proj:ide', 'tech:laravel', 'tech:evals', 'proj:lch', 'tech:react', 'tech:agents'];
+  let tourAt = 0, restUntil = 0, visible = false, touring = false;
+  const rest = () => { restUntil = performance.now() + 14000; touring = false; };
+  pills.forEach((b) => {
+    b.addEventListener('pointerenter', (e) => { if (e.pointerType === 'touch') return; preview = b.dataset.key; rest(); draw(true); });
+    b.addEventListener('pointerleave', () => { if (preview === b.dataset.key) { preview = null; draw(true); } });
+    b.addEventListener('focus', () => { preview = b.dataset.key; rest(); draw(true); });
+    b.addEventListener('blur', () => { if (preview === b.dataset.key) { preview = null; draw(true); } });
+    b.addEventListener('click', () => { pinned = pinned === b.dataset.key ? null : b.dataset.key; preview = null; rest(); draw(true); });
+  });
+  new IntersectionObserver((es) => { visible = es.some((e) => e.isIntersecting); }, { threshold: 0.3 }).observe(stageEl);
+  if (!reduce) setInterval(() => {
+    if (!visible || document.hidden || preview || performance.now() < restUntil) return;
+    if (pinned && !touring) return;
+    touring = true;
+    pinned = TOUR[tourAt++ % TOUR.length];
+    draw(true);
+  }, 3400);
+  draw(false);
+  return {
+    attach(a) { api = a; api.show(shown, false); },
+    pick(key, how) {
+      rest();
+      if (how === 'hover') { preview = key; draw(false); }
+      else { pinned = key && key !== pinned ? key : null; preview = null; draw(false); }
+    },
+  };
+})();
+
 /* ---------- WebGL scenes ---------- */
 if (webgl) {
-  import('./world.js')
+  import('./world.js?v=12')
     .then(({ initWorld }) => {
-      const world = initWorld($('#world'), { reach: $('#reach'), labels: $('#gLabels'), hud: $('#hud'), reduce });
+      const world = initWorld($('#world'), { reach: $('#reach'), labels: $('#gLabels'), hud: $('#hud'), finale: $('#contact'), reduce });
       $$('#countries li').forEach((li) => {
         const i = Number(li.dataset.country);
         const on = () => { $$('#countries li').forEach((x) => x.classList.toggle('on', x === li)); world.focus(i); };
@@ -352,12 +461,32 @@ if (webgl) {
     })
     .catch((err) => console.warn('3D scene unavailable:', err));
 
+  const pipeCanvas = $('#pipeline');
+  const pipeIO = new IntersectionObserver((entries) => {
+    if (!entries.some((e) => e.isIntersecting)) return;
+    pipeIO.disconnect();
+    import('./pipeline.js?v=12')
+      .then(({ initPipeline }) => initPipeline(pipeCanvas, { labels: $('#pipeLabels'), getStage: () => pipeStage, reduce, still: pipeStill }))
+      .catch((err) => { console.warn('Pipeline scene unavailable:', err); });
+  }, { rootMargin: '600px 0px' });
+  pipeIO.observe(pipeCanvas);
+
+  const stackStage = $('#stackStage');
+  const stackIO = new IntersectionObserver((entries) => {
+    if (!entries.some((e) => e.isIntersecting)) return;
+    stackIO.disconnect();
+    import('./stack.js?v=12')
+      .then(({ initStack }) => stackMap.attach(initStack($('#stackCanvas'), { stage: stackStage, labels: $('#stackLabels'), groups: STACK_GROUPS, tech: STACK_TECH, projects: STACK_PROJECTS, reduce, onPick: stackMap.pick })))
+      .catch((err) => console.warn('Stack map unavailable:', err));
+  }, { rootMargin: '500px 0px' });
+  stackIO.observe(stackStage);
+
   const skyCanvas = $('#skyline');
   if (skyCanvas) {
     const io = new IntersectionObserver((entries) => {
       if (!entries.some((e) => e.isIntersecting)) return;
       io.disconnect();
-      import('./skyline.js')
+      import('./skyline.js?v=12')
         .then(({ initSkyline }) => ghData.then((data) => initSkyline(skyCanvas, $('#skyTip'), { data, reduce, toolbar: $('#skyYears'), zoomIn: $('#skyIn'), zoomOut: $('#skyOut'), reset: $('#skyReset') })))
         .catch((err) => console.warn('Skyline unavailable:', err));
     }, { rootMargin: '400px 0px' });

@@ -16,7 +16,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,400;0,9..144,500;1,9..144,300;1,9..144,400&family=IBM+Plex+Mono:wght@400;500&family=Schibsted+Grotesk:wght@400;500;600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/style.css?v=12">
   <script type="importmap">
     {
       "imports": {
@@ -179,11 +179,68 @@
       </div>
     </section>
 
+    <!-- METHOD / PIPELINE -->
+    <section class="pipe" id="method" aria-labelledby="pipeTitle">
+      <div class="pipe-sticky">
+        <canvas id="pipeline" aria-hidden="true"></canvas>
+        <div class="pipe-labels" id="pipeLabels" aria-hidden="true">
+          <span class="pipe-tag"><b>01</b>Prototype</span>
+          <span class="pipe-tag"><b>02</b>Evals</span>
+          <span class="pipe-tag"><b>03</b>Guardrails</span>
+          <span class="pipe-tag"><b>04</b>Production</span>
+        </div>
+        <div class="wrap pipe-ui">
+          <div class="pipe-head">
+            <p class="eyebrow"><span class="idx">04</span> How a demo becomes a product</p>
+            <h2 class="h2" id="pipeTitle">Three steps stand between a demo and <em>a product.</em></h2>
+            <p class="pipe-lede">Every dot is one answer from your AI. Scroll, and watch what each step does to them.</p>
+          </div>
+          <div class="pipe-foot">
+            <ol class="pipe-steps" id="pipeSteps">
+              <li class="pipe-step on">
+                <p class="mono pipe-k"><b>01</b> Prototype</p>
+                <h3>The demo works. Nobody knows how often.</h3>
+                <p>This is where most AI features stop. Right and wrong answers look the same from outside, and every one of them goes straight to your customers.</p>
+                <p class="pipe-proof"><span class="mono">From my work</span>Bizam AI went from an idea to a shipped desktop app in under four months.</p>
+              </li>
+              <li class="pipe-step">
+                <p class="mono pipe-k"><b>02</b> Evals</p>
+                <h3>First, measure it on real cases.</h3>
+                <p>I build a fixed set of real tasks and rerun it on every change. Now the wrong answers show up as rings, and "it feels better" becomes a number you can track.</p>
+                <p class="pipe-proof"><span class="mono">From my work</span>The right file found 76% of the time, up from 65%, measured on 160 real pull requests.</p>
+              </li>
+              <li class="pipe-step">
+                <p class="mono pipe-k"><b>03</b> Guardrails</p>
+                <h3>Then stop the wrong ones early.</h3>
+                <p>Hard limits, a sandbox, and a person's approval wherever a mistake would cost money. Flagged answers leave the line here, before a customer ever sees them.</p>
+                <p class="pipe-proof"><span class="mono">From my work</span>My weekday agent is capped at 3 pull requests a run, and a person reviews every one.</p>
+              </li>
+              <li class="pipe-step">
+                <p class="mono pipe-k"><b>04</b> Production</p>
+                <h3>Ship it, then keep watching.</h3>
+                <p>Tracing, alerts, spend caps and a fallback model. What reaches your product is steady, and you'd know within a day if that changed.</p>
+                <p class="pipe-proof"><span class="mono">From my work</span>63 nightly benchmark runs at about $2 a night, with three hard stops on time and spend.</p>
+              </li>
+            </ol>
+            <div class="pipe-bar">
+              <ol class="pipe-rail mono" id="pipeRail" aria-hidden="true">
+                <li class="on"><b>01</b><span>Prototype</span></li>
+                <li><b>02</b><span>Evals</span></li>
+                <li><b>03</b><span>Guardrails</span></li>
+                <li><b>04</b><span>Production</span></li>
+              </ol>
+              <p class="pipe-legend mono" aria-hidden="true"><span><i class="lg-dot"></i>An answer</span><span class="lg-flag"><i class="lg-ring"></i>A wrong answer, once it's measured</span></p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
     <!-- WORK -->
     <section class="work section" id="work">
       <div class="wrap">
         <div class="section-head">
-          <p class="eyebrow reveal"><span class="idx">04</span> Selected work</p>
+          <p class="eyebrow reveal"><span class="idx">05</span> Selected work</p>
           <h2 class="h2 reveal">Live products, <em>real</em> stakes, measured results.</h2>
         </div>
 
@@ -316,12 +373,30 @@
       </div>
     </section>
 
+    <!-- STACK MAP -->
+    <section class="stack section" id="stack">
+      <div class="wrap stack-grid">
+        <div class="stack-copy">
+          <p class="eyebrow reveal"><span class="idx">06</span> The stack, and where it shipped</p>
+          <h2 class="h2 reveal">Every tool here has <em>shipped</em> in something real.</h2>
+          <p class="body reveal">Pick a tool to see the products I used it in, or pick a product to see what it's built with. Everything on this map is tied to work described on this page.</p>
+          <div class="stack-list reveal" id="stackList"></div>
+        </div>
+        <div class="stack-stage reveal" id="stackStage">
+          <canvas id="stackCanvas" aria-hidden="true"></canvas>
+          <div class="stack-labels" id="stackLabels" aria-hidden="true"></div>
+          <p class="mono stack-hint" aria-hidden="true">Drag to turn</p>
+          <div class="stack-info" id="stackInfo" aria-live="off"></div>
+        </div>
+      </div>
+    </section>
+
     <!-- CODE / SKYLINE -->
     <section class="code section" id="code">
       <div class="wrap">
         <div class="code-head">
           <div>
-            <p class="eyebrow reveal"><span class="idx">05</span> In the code, every day</p>
+            <p class="eyebrow reveal"><span class="idx">07</span> In the code, every day</p>
             <h2 class="h2 reveal"><span class="big-num" data-count="16747" data-gh="total">16,747</span> contributions in <em data-gh="span">six years.</em></h2>
           </div>
           <div class="code-side">
@@ -355,7 +430,7 @@
       <div class="wrap">
         <div class="reviews-head">
           <div>
-            <p class="eyebrow reveal"><span class="idx">06</span> Client reviews</p>
+            <p class="eyebrow reveal"><span class="idx">08</span> Client reviews</p>
             <h2 class="h2 reveal">Rated <em>5.0</em> by the people who paid for it.</h2>
           </div>
           <div class="score reveal">
@@ -387,7 +462,7 @@
     <section class="experience section" id="experience">
       <div class="wrap">
         <div class="section-head">
-          <p class="eyebrow reveal"><span class="idx">07</span> Experience</p>
+          <p class="eyebrow reveal"><span class="idx">09</span> Experience</p>
           <h2 class="h2 reveal">Ten years of shipping, <em>one habit:</em> do it properly.</h2>
         </div>
         <ol class="timeline">
@@ -413,7 +488,7 @@
       <div class="wrap">
         <div class="certs-head">
           <div>
-            <p class="eyebrow reveal"><span class="idx">08</span> Always learning</p>
+            <p class="eyebrow reveal"><span class="idx">10</span> Always learning</p>
             <h2 class="h2 reveal"><span class="big-num">48</span> certificates. <em>Every one verifiable.</em></h2>
           </div>
           <p class="body reveal">From agentic AI and Python to AWS, Django, Scrum and statistics, from Meta, Amazon Web Services, the University of Michigan and more. Every card opens the issuer's own verification page, so you can check it in one click.</p>
@@ -432,7 +507,7 @@
     <section class="engage section" id="engage">
       <div class="wrap">
         <div class="section-head">
-          <p class="eyebrow reveal"><span class="idx">09</span> Working together</p>
+          <p class="eyebrow reveal"><span class="idx">11</span> Working together</p>
           <h2 class="h2 reveal">Project, embedded, or just a <em>second opinion.</em></h2>
         </div>
         <div class="ways">
@@ -462,7 +537,7 @@
     <section class="faq section" id="faq">
       <div class="wrap faq-grid">
         <div class="section-head">
-          <p class="eyebrow reveal"><span class="idx">10</span> Questions</p>
+          <p class="eyebrow reveal"><span class="idx">12</span> Questions</p>
           <h2 class="h2 reveal">The things you're <em>probably</em> wondering.</h2>
         </div>
         <div class="faq-list">
@@ -478,7 +553,7 @@
     <!-- CONTACT -->
     <section class="contact" id="contact">
       <div class="wrap contact-inner">
-        <p class="eyebrow reveal"><span class="idx">11</span> Contact</p>
+        <p class="eyebrow reveal"><span class="idx">13</span> Contact</p>
         <h2 class="contact-title reveal">Tell me what you're trying to <em>ship.</em></h2>
         <p class="body reveal">Rough notes are welcome. Book a consultation and we'll talk through what you're building, where the real risk is, and what a sensible first step looks like. If I'm not the right fit, I'll say so and point you to someone who is.</p>
         <div class="hero-cta reveal">
@@ -503,6 +578,6 @@
     </div>
   </footer>
 
-  <script type="module" src="js/main.js"></script>
+  <script type="module" src="js/main.js?v=12"></script>
 </body>
 </html>

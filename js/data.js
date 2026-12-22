@@ -96,3 +96,62 @@ export const CERTS = [
   { t: 'Agile Foundations', by: 'IIBA', d: '', g: 'agile', u: 'https://lnkd.in/gqgtsAxh' },
   { t: 'Top 10 Rules for Highly Effective Leadership', by: 'Project Management Institute', d: '', g: 'lead', u: 'https://lnkd.in/gNPr7fgh' },
 ];
+
+/* ---------- the stack map ----------
+   Every link below is stated somewhere on the page itself: in a case study's
+   stack line or body, or in the experience timeline. Add a link only when the
+   product really shipped with that tool. */
+export const STACK_GROUPS = [
+  { id: 'ai', label: 'AI' },
+  { id: 'front', label: 'Front end' },
+  { id: 'back', label: 'Back end' },
+  { id: 'data', label: 'Data' },
+  { id: 'pay', label: 'Payments, real time', short: 'Payments' },
+  { id: 'ops', label: 'Shipping' },
+];
+export const STACK_PROJECTS = [
+  { id: 'bizam', name: 'Bizam', what: 'Professional platform' },
+  { id: 'ide', name: 'Bizam AI', what: 'AI code editor' },
+  { id: 'bench', name: 'Nightly benchmark', what: 'Model evaluation' },
+  { id: 'agent', name: 'Weekday agent', what: 'Maintenance agent' },
+  { id: 'lch', name: 'Life Coach Hub', what: 'Coaching platform' },
+  { id: 'evolov', name: 'Evolov', what: 'Job portal' },
+  { id: 'adm', name: 'AdmissionPedia', what: 'Admissions platform' },
+  { id: 'saas', name: 'My SaaS Team', what: 'Financial dashboard' },
+  { id: 'gji', name: 'Gjiganti', what: 'Custom business apps' },
+  { id: 'vary', name: 'VaryGen', what: 'Web and mobile projects' },
+  { id: 'poker', name: 'PokerSocial', what: 'Social apps, live chat' },
+];
+export const STACK_TECH = [
+  { id: 'claude', name: 'Claude', g: 'ai', in: ['bizam', 'ide'] },
+  { id: 'openai', name: 'OpenAI', g: 'ai', in: ['bizam', 'ide'] },
+  { id: 'gemini', name: 'Gemini', g: 'ai', in: ['bizam', 'ide'] },
+  { id: 'deepseek', name: 'DeepSeek', g: 'ai', in: ['bizam', 'ide', 'bench'] },
+  { id: 'agents', name: 'Agents', g: 'ai', in: ['bizam', 'ide', 'agent'] },
+  { id: 'mcp', name: 'MCP', g: 'ai', in: ['ide'] },
+  { id: 'search', name: 'Hybrid search', g: 'ai', in: ['ide'] },
+  { id: 'evals', name: 'Evals', g: 'ai', in: ['ide', 'bench'] },
+  { id: 'tuning', name: 'Fine tuning', g: 'ai', in: ['bench'] },
+  { id: 'react', name: 'React', g: 'front', in: ['bizam', 'lch', 'evolov', 'saas', 'vary'] },
+  { id: 'ts', name: 'TypeScript', g: 'front', in: ['bizam', 'ide'] },
+  { id: 'next', name: 'Next.js', g: 'front', in: ['adm'] },
+  { id: 'rn', name: 'React Native', g: 'front', in: ['vary', 'poker'] },
+  { id: 'inertia', name: 'Inertia', g: 'front', in: ['lch'] },
+  { id: 'electron', name: 'Electron', g: 'front', in: ['bizam', 'ide'] },
+  { id: 'capacitor', name: 'Capacitor', g: 'front', in: ['bizam'] },
+  { id: 'node', name: 'Node', g: 'back', in: ['bizam', 'bench'] },
+  { id: 'laravel', name: 'Laravel', g: 'back', in: ['lch', 'evolov', 'adm', 'saas', 'gji', 'vary', 'poker'] },
+  { id: 'python', name: 'Python', g: 'back', in: ['bench'] },
+  { id: 'mongo', name: 'MongoDB', g: 'data', in: ['bizam'] },
+  { id: 'mysql', name: 'MySQL', g: 'data', in: ['lch'] },
+  { id: 'redis', name: 'Redis', g: 'data', in: ['bizam', 'lch'] },
+  { id: 'elastic', name: 'Elasticsearch', g: 'data', in: ['evolov'] },
+  { id: 'queues', name: 'Queues', g: 'data', in: ['bizam', 'lch'] },
+  { id: 'stripe', name: 'Stripe', g: 'pay', in: ['bizam', 'lch', 'evolov'] },
+  { id: 'paypal', name: 'PayPal', g: 'pay', in: ['lch'] },
+  { id: 'braintree', name: 'Braintree', g: 'pay', in: ['lch'] },
+  { id: 'sockets', name: 'WebSockets', g: 'pay', in: ['bizam', 'poker'] },
+  { id: 'webrtc', name: 'WebRTC', g: 'pay', in: ['bizam'] },
+  { id: 'actions', name: 'GitHub Actions', g: 'ops', in: ['bench', 'lch'] },
+  { id: 'do', name: 'DigitalOcean', g: 'ops', in: ['bizam', 'bench'] },
+];

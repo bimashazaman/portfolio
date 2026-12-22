@@ -10,7 +10,7 @@ import * as THREE from 'three';
 import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
-import { COUNTRIES, HOME } from './data.js';
+import { COUNTRIES, HOME } from './data.js?v=12';
 
 THREE.ColorManagement.enabled = false;
 
@@ -244,7 +244,7 @@ void main(){
 }`;
 
 /* ---------- scene ---------- */
-export function initWorld(canvas, { reach, labels, hud, reduce, onReady }) {
+export function initWorld(canvas, { reach, labels, hud, finale, reduce, onReady }) {
   const small = Math.min(window.innerWidth, window.innerHeight) < 700;
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: false, alpha: false, powerPreference: 'high-performance' });
   renderer.outputColorSpace = THREE.LinearSRGBColorSpace;
@@ -447,7 +447,7 @@ export function initWorld(canvas, { reach, labels, hud, reduce, onReady }) {
   document.fonts && document.fonts.ready.then(() => labelW.fill(0));
 
   /* ---------- layout ---------- */
-  const L = { core: new THREE.Vector3(), coreScale: 1, globePos: new THREE.Vector3(), globeScale: 1, mobile: false, perPx: 0.01 };
+  const L = { core: new THREE.Vector3(), coreScale: 1, globePos: new THREE.Vector3(), globeScale: 1, mobile: false, perPx: 0.01, vh: 1, finScale: 0.7 };
   function layout() {
     const w = window.innerWidth, h = window.innerHeight;
     const dpr = Math.min(window.devicePixelRatio || 1, 1.6);
@@ -459,7 +459,9 @@ export function initWorld(canvas, { reach, labels, hud, reduce, onReady }) {
     pointsMat.uniforms.uPR.value = dpr; markerMat.uniforms.uPR.value = dpr; nodeMat.uniforms.uPR.value = dpr;
     const vh = 2 * Math.tan((camera.fov / 2) * DEG) * camera.position.z, vw = vh * camera.aspect;
     L.mobile = w < 900;
-    L.perPx = vh / h;
+    L.perPx = vh / h; L.vh = vh;
+    // finale: the dome is as tall as the empty band under the contact text
+    if (finale) L.finScale = Math.min(1.5, (parseFloat(getComputedStyle(finale).paddingBottom) || 130) * 0.94 * L.perPx);
     if (L.mobile) {
       L.coreScale = Math.min(0.6, vw / 7.2);
       L.core.set(0, vh * 0.5 - vh * 0.215, 0);
@@ -491,7 +493,8 @@ export function initWorld(canvas, { reach, labels, hud, reduce, onReady }) {
   const api = { focus: (i) => { focus = i; } };
 
   /* ---------- state ---------- */
-  let morph = reduce ? 1 : 0, opacity = 1, arcP = reduce ? 1 : 0;
+  let morph = reduce ? 1 : 0, opacity = 1, arcP = reduce ? 1 : 0, finMode = false;
+  const corePos = new THREE.Vector3();
   const faceRot = (v) => ({ y: -Math.atan2(v.x, v.z), x: Math.asin(clamp(v.y / v.length(), -1, 1)) * 0.9 });
   const startFace = faceRot(latLon(40, 40));
   let rotY = startFace.y, rotX = startFace.x;
@@ -507,7 +510,13 @@ export function initWorld(canvas, { reach, labels, hud, reduce, onReady }) {
     const lift = Math.max(0, vh - rb);
     const op = clamp((rb - vh * 0.05) / (vh * 0.5));
     const arcT = clamp((m - 0.88) / 0.12);
-    return { m, op, arcT, lift };
+    // finale: once the contact section scrolls in, the core returns
+    if (finale && !reduce) {
+      const fr = finale.getBoundingClientRect();
+      const fk = clamp((vh - fr.top) / (vh * 0.7));
+      if (fk > 0) return { m: 0, op: fk, arcT: 0, lift: 0, fin: true, finY: (0.5 - fr.bottom / vh) * L.vh };
+    }
+    return { m, op, arcT, lift, fin: false, finY: 0 };
   }
 
   /* ---------- loop ---------- */
@@ -525,8 +534,13 @@ export function initWorld(canvas, { reach, labels, hud, reduce, onReady }) {
     canvas.style.visibility = 'visible'; labels.style.visibility = 'visible';
     if (!reduce) time += dt;
 
+    // while nothing is on screen, jump straight to the layout that is about
+    // to fade in, so the hero and the finale never morph into each other
+    if (opacity < 0.02 && !reduce) { morph = tg.m; finMode = tg.fin; arcP = tg.arcT; }
     morph += ((reduce ? 1 : tg.m) - morph) * (reduce ? 1 : 1 - Math.exp(-dt * 5));
-    opacity += (tg.op - opacity) * (reduce ? 1 : 1 - Math.exp(-dt * 8));
+    // a jump straight from the hero to the finale (or back) fades out first
+    const opT = !reduce && tg.fin !== finMode ? 0 : tg.op;
+    opacity += (opT - opacity) * (reduce ? 1 : 1 - Math.exp(-dt * 8));
     arcP += ((reduce ? 1 : tg.arcT) - arcP) * (reduce ? 1 : 1 - Math.exp(-dt * 2.2));
     heat *= Math.exp(-dt * 1.6);
 
@@ -536,8 +550,10 @@ export function initWorld(canvas, { reach, labels, hud, reduce, onReady }) {
 
     // core
     const collapse = smooth(clamp(morph / 0.55));
-    const cs = L.coreScale * (1 - collapse * 0.97);
-    core.position.set(L.core.x + tiltV.x * 0.12, L.core.y + tiltV.y * 0.1, 0);
+    const cScale = finMode ? L.finScale : L.coreScale;
+    if (finMode) corePos.set(0, tg.finY, 0); else corePos.copy(L.core);
+    const cs = cScale * (1 - collapse * 0.97);
+    core.position.set(corePos.x + tiltV.x * 0.12, corePos.y + tiltV.y * (finMode ? 0.03 : 0.1), 0);
     core.scale.setScalar(Math.max(cs, 0.0001));
     // The core sits just inside the globe once it has shrunk, and its veins
     // are bright enough for the bloom to blow even a tiny ember up into a
@@ -556,8 +572,8 @@ export function initWorld(canvas, { reach, labels, hud, reduce, onReady }) {
       const hx = ((tmp.x + 1) / 2) * window.innerWidth, hy = ((1 - tmp.y) / 2) * window.innerHeight;
       hud.style.transform = `translate(${hx.toFixed(1)}px, ${hy.toFixed(1)}px)`;
       hud.style.setProperty('--r', `${(cs / L.perPx).toFixed(1)}px`);
-      hud.style.opacity = (1 - smooth(clamp(morph / 0.25))).toFixed(3);
-      hud.style.visibility = morph > 0.25 ? 'hidden' : 'visible';
+      hud.style.opacity = finMode ? '0' : (1 - smooth(clamp(morph / 0.25))).toFixed(3);
+      hud.style.visibility = finMode || morph > 0.25 ? 'hidden' : 'visible';
     }
 
     // globe orientation
@@ -580,7 +596,7 @@ export function initWorld(canvas, { reach, labels, hud, reduce, onReady }) {
 
     const u = pointsMat.uniforms;
     u.uTime.value = time; u.uMorph.value = morph; u.uGlobe.value.copy(globe.matrixWorld);
-    u.uCore.value.copy(core.position); u.uCoreScale.value = L.coreScale * (1 - collapse * 0.6);
+    u.uCore.value.copy(core.position); u.uCoreScale.value = cScale * (1 - collapse * 0.6);
     u.uMouse.value.copy(mouse); u.uMouseK.value = mouseK * (reduce ? 0 : 1);
     u.uFocus.value = focus; u.uOpacity.value = opacity;
 
