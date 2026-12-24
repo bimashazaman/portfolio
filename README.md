@@ -56,4 +56,12 @@ The picture that shows when someone shares the link is `img/og.jpg`, 1200 by 630
 
 ## After changing any script or style
 
-Browsers and GitHub Pages hold on to files for a few minutes, so a visitor can end up with a new page and an old script. To prevent that, every local script and the stylesheet carry a version tag such as `?v=21`. When you change anything in `js/` or `css/`, raise that number everywhere it appears in `index.html`, `js/main.js` and `js/world.js`. A search and replace for the old tag does it in one go.
+Browsers and GitHub Pages hold on to files for a few minutes, so a visitor can end up with a new page and an old script. To prevent that, every local script and the stylesheet carry a version tag such as `?v=22`. When you change anything in `js/` or `css/`, raise that number everywhere it appears in `index.html`, `js/main.js` and `js/world.js`. A search and replace for the old tag does it in one go.
+
+## Search and sharing
+
+The page head carries the title, description, canonical address, Open Graph and Twitter tags, and one block of structured data that describes the page, the person, the four services and the three product videos. The FAQ gets its own structured data, written by `scripts/prerender.mjs` from the FAQ that is on the page. `sitemap.xml` lists the page with its images and videos, `robots.txt` points to it, `404.html` is what GitHub Pages serves for a wrong address, and `img/apple-touch-icon.png` is the icon a phone uses when the site is saved to the home screen. When the copy or the videos change, update the matching text in the structured data and the sitemap, and move the sitemap's `lastmod` date.
+
+## The shelf of public projects
+
+The "Built in the open" section is a turntable of six public projects, drawn with CSS 3D in `js/shelf.js`, not WebGL, so the pictures stay sharp and every link is a real link. Each project is one `figure` in the stage, one tab and one panel in `index.html`, and its pictures live in `img/open/` at 1280 and 640 pixels wide. To add a project, copy one of each, keep the numbers in the ids in step, and add it to the list of public code in the structured data. Every fact on a panel was read from that project's own repository, so check the repository again before changing one.

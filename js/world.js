@@ -10,8 +10,8 @@ import * as THREE from 'three';
 import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
-import { lite, governor } from './device.js?v=21';
-import { COUNTRIES, HOME } from './data.js?v=21';
+import { lite, governor } from './device.js?v=22';
+import { COUNTRIES, HOME } from './data.js?v=22';
 
 THREE.ColorManagement.enabled = false;
 

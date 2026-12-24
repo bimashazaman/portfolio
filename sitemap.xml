@@ -1,7 +1,55 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
+        xmlns:image="http://www.google.com/schemas/sitemap-image/1.1"
+        xmlns:video="http://www.google.com/schemas/sitemap-video/1.1">
   <url>
     <loc>https://bimasha.com/</loc>
-    <lastmod>2026-12-22</lastmod>
+    <lastmod>2026-12-24</lastmod>
+    <image:image>
+      <image:loc>https://bimasha.com/img/portrait.jpg</image:loc>
+    </image:image>
+    <image:image>
+      <image:loc>https://bimasha.com/img/og.jpg</image:loc>
+    </image:image>
+    <image:image>
+      <image:loc>https://bimasha.com/img/open/truck-1-1280.jpg</image:loc>
+      <image:title>Truck Simulator, a native Mac trucking game built with Godot</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>https://bimasha.com/img/open/nightswing-1280.jpg</image:loc>
+      <image:title>Nightswing, a 3D browser game about swinging through a night city</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>https://bimasha.com/img/open/arena-1-1280.jpg</image:loc>
+      <image:title>Arena Assault, a first person arena shooter for the browser</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>https://bimasha.com/img/open/cat-1280.jpg</image:loc>
+      <image:title>Cat Slide, a sliding puzzle in a single HTML file</image:title>
+    </image:image>
+    <video:video>
+      <video:thumbnail_loc>https://bimasha.com/img/work/lifecoachhub.webp</video:thumbnail_loc>
+      <video:title>Booking a weekly coaching session series in Life Coach Hub</video:title>
+      <video:description>A weekly call is booked in a test workspace and set to repeat until March. Life Coach Hub creates all ten sessions in one go, and the list and the calendar show them.</video:description>
+      <video:content_loc>https://bimasha.com/img/work/lifecoachhub.mp4</video:content_loc>
+      <video:duration>14</video:duration>
+      <video:publication_date>2026-12-22</video:publication_date>
+    </video:video>
+    <video:video>
+      <video:thumbnail_loc>https://bimasha.com/img/work/bizam-ai.webp</video:thumbnail_loc>
+      <video:title>An AI code editor agent proposing a change and waiting for approval</video:title>
+      <video:description>One take at real speed in the Bizam AI desktop editor. The agent reads eight files, proposes a small change and waits for a yes.</video:description>
+      <video:content_loc>https://bimasha.com/img/work/bizam-ai.mp4</video:content_loc>
+      <video:duration>26</video:duration>
+      <video:publication_date>2026-12-22</video:publication_date>
+    </video:video>
+    <video:video>
+      <video:thumbnail_loc>https://bimasha.com/img/work/bizam.webp</video:thumbnail_loc>
+      <video:title>Bizam Build writing a booking page from one sentence</video:title>
+      <video:description>One sentence and three quick answers go in. The agent drafts a plan, writes the page, and a spot is reserved in the running preview.</video:description>
+      <video:content_loc>https://bimasha.com/img/work/bizam.mp4</video:content_loc>
+      <video:duration>21</video:duration>
+      <video:publication_date>2026-12-22</video:publication_date>
+    </video:video>
   </url>
 </urlset>

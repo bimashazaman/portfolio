@@ -7,7 +7,7 @@
 // and reports which station was picked.
 
 import * as THREE from 'three';
-import { governor } from './device.js?v=21';
+import { governor } from './device.js?v=22';
 
 THREE.ColorManagement.enabled = false;
 

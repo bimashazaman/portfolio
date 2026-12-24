@@ -5,7 +5,7 @@
 // pinch, and pick a year to fly to it.
 
 import * as THREE from 'three';
-import { governor } from './device.js?v=21';
+import { governor } from './device.js?v=22';
 
 const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];

@@ -2,10 +2,11 @@
 // data.js, then handles reveals, nav, counters, word lighting, the review
 // ring, certificate filters, magnetic buttons, tilt and the WebGL scenes.
 
-import { lite } from './device.js?v=21';   // first, so the page knows early whether this is a phone
-import { COUNTRIES, REVIEWS, CERTS, CERT_GROUPS, STACK_GROUPS, STACK_TECH, STACK_PROJECTS, LOOPS, YEAR_WORK } from './data.js?v=21';
-import { esc, countriesHTML, reviewsHTML, sortCerts, certsHTML, loopCardHTML } from './templates.js?v=21';
-import { ghView } from './github-view.js?v=21';
+import { lite } from './device.js?v=22';   // first, so the page knows early whether this is a phone
+import { COUNTRIES, REVIEWS, CERTS, CERT_GROUPS, STACK_GROUPS, STACK_TECH, STACK_PROJECTS, LOOPS, YEAR_WORK } from './data.js?v=22';
+import { esc, countriesHTML, reviewsHTML, sortCerts, certsHTML, loopCardHTML } from './templates.js?v=22';
+import { ghView } from './github-view.js?v=22';
+import { initShelf } from './shelf.js?v=22';
 
 const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 const finePointer = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
@@ -120,7 +121,7 @@ const revealIO = new IntersectionObserver((entries) => {
 $$('.reveal').forEach((el) => revealIO.observe(el));
 
 /* ---------- live GitHub numbers ---------- */
-// data/github.json is rebuilt every night by scripts/update-github.mjs. The
+// data/github.json is rebuilt every morning by scripts/update-github.mjs. The
 // same numbers are baked into the HTML at deploy time; this keeps them right
 // in between and feeds the 3D skyline.
 const ghData = fetch('data/github.json', { cache: 'no-cache' })
@@ -213,18 +214,21 @@ function onScroll() {
     ticking = false;
     const y = window.scrollY, vh = window.innerHeight;
     const max = document.documentElement.scrollHeight - vh;
-    nav.classList.toggle('scrolled', y > 40);
-    bar.style.transform = `scaleX(${max > 0 ? y / max : 0})`;
 
+    // Measure first and change the page after, so one scroll frame costs
+    // one layout instead of one for every measurement that follows a change.
     let current = null, best = -Infinity;
     sections.forEach((s) => { const t = s.getBoundingClientRect().top; if (t < vh * 0.4 && t > best) { best = t; current = s; } });
     if (current && current.getBoundingClientRect().bottom < vh * 0.2) current = null;
-    links.forEach((a) => a.classList.toggle('active', !!current && a.getAttribute('href') === `#${current.id}`));
+    const r = words.length ? statement.getBoundingClientRect() : null;
 
     pipeScroll(vh);
 
-    if (words.length) {
-      const r = statement.getBoundingClientRect();
+    nav.classList.toggle('scrolled', y > 40);
+    bar.style.transform = `scaleX(${max > 0 ? y / max : 0})`;
+    links.forEach((a) => a.classList.toggle('active', !!current && a.getAttribute('href') === `#${current.id}`));
+
+    if (r) {
       const p = clamp((vh * 0.82 - r.top) / (r.height + vh * 0.25));
       const on = reduce ? words.length : Math.round(p * words.length * 1.15);
       words.forEach((w, i) => w.classList.toggle('on', i < on));
@@ -234,6 +238,66 @@ function onScroll() {
 window.addEventListener('scroll', onScroll, { passive: true });
 window.addEventListener('resize', onScroll);
 onScroll();
+
+/* ---------- the shelf of public projects ---------- */
+{ const shelf = $('#shelf'); if (shelf) initShelf(shelf, { reduce, lite }); }
+
+/* ---------- menu for screens too narrow for the link row ---------- */
+const menu = $('#menu'), menuBtn = $('#menuBtn');
+const menuIsOpen = () => document.body.classList.contains('menu-open');
+function setMenu(open) {
+  if (!menu || !menuBtn) return;
+  document.body.classList.toggle('menu-open', open);
+  menuBtn.setAttribute('aria-expanded', String(open));
+  menuBtn.setAttribute('aria-label', open ? 'Close the menu' : 'Open the menu');
+  menu.setAttribute('aria-hidden', String(!open));
+  // while the sheet is up, nothing behind it can be reached by keyboard
+  [$('#main'), $('.footer')].forEach((el) => { if (el) el.inert = open; });
+}
+if (menuBtn) {
+  menuBtn.addEventListener('click', () => setMenu(!menuIsOpen()));
+  window.addEventListener('keydown', (e) => { if (e.key === 'Escape' && menuIsOpen()) { setMenu(false); menuBtn.focus(); } });
+  window.matchMedia('(min-width: 1261px)').addEventListener('change', (m) => { if (m.matches) setMenu(false); });
+}
+
+/* ---------- links inside the page ---------- */
+// A smooth scroll across thirty screens drags the page past five 3D scenes
+// and wakes each one on the way. A short hop still glides. A long one fades
+// out, lands, and fades back in.
+document.addEventListener('click', (e) => {
+  const a = e.target.closest && e.target.closest('a[href^="#"]');
+  if (!a || e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+  const hash = a.getAttribute('href');
+  const target = hash.length > 1 ? document.getElementById(hash.slice(1)) : null;
+  if (!target) return;
+  const wasOpen = menuIsOpen();
+  if (wasOpen) setMenu(false);
+  const far = Math.abs(target.getBoundingClientRect().top) > window.innerHeight * 2.5;
+  if (!far && !wasOpen) return;
+  e.preventDefault();
+  const place = () => {
+    const offset = parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0;
+    window.scrollTo({ top: Math.max(0, target.getBoundingClientRect().top + window.scrollY - offset), behavior: 'instant' });
+  };
+  const land = () => {
+    place();
+    history.pushState(null, '', hash);
+    // keyboard and screen reader users carry on from where they landed
+    if (!target.hasAttribute('tabindex')) target.setAttribute('tabindex', '-1');
+    target.focus({ preventScroll: true });
+  };
+  if (reduce) { land(); return; }
+  const root = document.documentElement;
+  root.classList.add('jumping');
+  setTimeout(() => {
+    land();
+    // Whatever woke up on arrival may have changed the height above the
+    // target, so the page is placed once more before it fades back in. A
+    // timer, not a frame callback, so a tab left in the background still
+    // comes back visible.
+    setTimeout(() => { place(); root.classList.remove('jumping'); }, 70);
+  }, 210);
+});
 
 /* ---------- magnetic buttons ---------- */
 if (finePointer && !reduce) {
@@ -482,7 +546,7 @@ const stackMap = (() => {
 
 /* ---------- WebGL scenes ---------- */
 if (webgl) {
-  import('./world.js?v=21')
+  import('./world.js?v=22')
     .then(({ initWorld }) => {
       const world = initWorld($('#world'), { reach: $('#reach'), labels: $('#gLabels'), hud: $('#hud'), finale: $('#contact'), reduce });
       $$('#countries li').forEach((li) => {
@@ -502,7 +566,7 @@ if (webgl) {
   const pipeIO = new IntersectionObserver((entries) => {
     if (!entries.some((e) => e.isIntersecting)) return;
     pipeIO.disconnect();
-    import('./pipeline.js?v=21')
+    import('./pipeline.js?v=22')
       .then(({ initPipeline }) => initPipeline(pipeCanvas, { labels: $('#pipeLabels'), getStage: () => pipeStage, reduce, still: pipeStill }))
       .catch((err) => { console.warn('Pipeline scene unavailable:', err); });
   }, { rootMargin: '600px 0px' });
@@ -513,7 +577,7 @@ if (webgl) {
     const loopIO = new IntersectionObserver((entries) => {
       if (!entries.some((e) => e.isIntersecting)) return;
       loopIO.disconnect();
-      import('./loop.js?v=21')
+      import('./loop.js?v=22')
         .then(({ initLoop }) => loopUI.attach(initLoop($('#loopCanvas'), { stage: loopStage, labels: $('#loopLabels'), loops: LOOPS, reduce, onPick: loopUI.pick })))
         .catch((err) => console.warn('Agent diagram unavailable:', err));
     }, { rootMargin: '500px 0px' });
@@ -524,7 +588,7 @@ if (webgl) {
   const stackIO = new IntersectionObserver((entries) => {
     if (!entries.some((e) => e.isIntersecting)) return;
     stackIO.disconnect();
-    import('./stack.js?v=21')
+    import('./stack.js?v=22')
       .then(({ initStack }) => stackMap.attach(initStack($('#stackCanvas'), { stage: stackStage, labels: $('#stackLabels'), groups: STACK_GROUPS, tech: STACK_TECH, projects: STACK_PROJECTS, reduce, onPick: stackMap.pick })))
       .catch((err) => console.warn('Stack map unavailable:', err));
   }, { rootMargin: '500px 0px' });
@@ -535,7 +599,7 @@ if (webgl) {
     const io = new IntersectionObserver((entries) => {
       if (!entries.some((e) => e.isIntersecting)) return;
       io.disconnect();
-      import('./skyline.js?v=21')
+      import('./skyline.js?v=22')
         .then(({ initSkyline }) => ghData.then((data) => initSkyline(skyCanvas, $('#skyTip'), { data, reduce, toolbar: $('#skyYears'), zoomIn: $('#skyIn'), zoomOut: $('#skyOut'), reset: $('#skyReset'), work: YEAR_WORK, caption: $('#skyCap') })))
         .catch((err) => console.warn('Skyline unavailable:', err));
     }, { rootMargin: '400px 0px' });
